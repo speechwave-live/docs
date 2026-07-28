@@ -49,7 +49,7 @@ The Chrome extension is what turns a broadcast reaction into an emoji floating a
   </div>
   <div class="info-card">
     <div class="info-card-label">Content script</div>
-    <p><code>content.js</code>, injected into Google Slides pages. Renders the emoji overlay, polls the current slide (see <a href="/dev/explainer/slide-tracking.html">Slide tracking</a>), and toggles fireworks. It owns no socket connection of its own.</p>
+    <p><code>content.js</code>, injected into Google Slides pages. Renders the emoji overlay, sized and animated per the remote config described below, and polls the current slide (see <a href="/dev/explainer/slide-tracking.html">Slide tracking</a>). It owns no socket connection of its own.</p>
   </div>
 </div>
 
@@ -77,7 +77,21 @@ When enough reactions of the same emoji land in a short window, the content scri
   </div>
 </div>
 
-The speaker can turn fireworks off from a popup checkbox, which is written to <code>chrome.storage.sync</code> and read back by the content script on load, so the preference survives reloads.
+The speaker turns fireworks on or off from the account Settings page on speechwave.live, not from the popup. See the next section for how that setting, and the overlay's size, actually gets to the extension.
+
+## Remote config: overlay size and fireworks
+
+Two things a presenter controls, overlay size and whether fireworks are enabled, live on the account Settings page instead of anywhere in the extension. The backend also ships a batch of animation tuning constants alongside them, font size ratios, firework spread distance, and so on, that used to be hardcoded in <code>content.js</code>. Bundling all of it into the channel join reply means the team can retune how the overlay looks with a backend deploy. No new Chrome Web Store submission needed.
+
+<div class="collapsible">
+  <div class="collapsible-trigger"><span class="collapsible-icon">▶</span> How the config actually reaches a slide</div>
+  <div class="collapsible-body">
+    <p>The reactions channel's join reply carries a <code>{settings, tuning}</code> payload built by <code>join_payload/1</code> (see <a href="/dev/explainer/websockets.html">WebSockets</a>), sourced from the presenter's saved settings and <a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/extension_tuning.ex"><code>Speechwave.ExtensionTuning.current/0</code></a>. <code>background.js</code> caches that payload in memory and in <code>chrome.storage.local</code>, so it survives a Manifest V3 service worker restart, then broadcasts it to every open Slides tab as a <code>SET_REMOTE_CONFIG</code> message. A tab that's already open when the join happens, or reloads mid-session, asks for it directly with a <code>GET_REMOTE_CONFIG</code> request instead of waiting on the next broadcast.</p>
+    <p>If a payload is ever missing a value, an old backend that hasn't deployed this yet, or a hand-edited tuning map mid-change, the content script fills in just that key from a shared set of defaults rather than failing outright. Both the background worker and the content script fall back to the same hardcoded defaults, kept in one file, <code>lib/default_remote_config.js</code>, so the extension still renders something sensible before its first successful join.</p>
+  </div>
+</div>
+
+<code>content.js</code> sizes the overlay box as a percentage of the slide's actual rendered dimensions, <code>slideDimension * (overlay_size_percent / 100)</code>, rather than a fixed pixel box. Emoji font size, rise distance, and firework spread all scale off that same box using the ratios from the tuning payload, so a wider slide gets a proportionally wider overlay instead of the same absolute size crammed into more or less room.
 
 ## Fullscreen re-parenting
 
@@ -92,6 +106,7 @@ All of this lives in the separate chrome-extension repository:
   <li><a href="https://github.com/speechwave-live/chrome-extension/blob/main/adapters/google_slides.js">adapters/google_slides.js</a></li>
   <li><a href="https://github.com/speechwave-live/chrome-extension/blob/main/adapters/index.js">adapters/index.js</a></li>
   <li><a href="https://github.com/speechwave-live/chrome-extension/blob/main/lib/fireworks.js">lib/fireworks.js</a></li>
+  <li><a href="https://github.com/speechwave-live/chrome-extension/blob/main/lib/default_remote_config.js">lib/default_remote_config.js</a></li>
   <li><a href="https://github.com/speechwave-live/chrome-extension/blob/main/lib/phoenix.js">lib/phoenix.js</a></li>
   <li><a href="https://github.com/speechwave-live/chrome-extension/blob/main/content/content.js">content/content.js</a></li>
   <li><a href="https://github.com/speechwave-live/chrome-extension/blob/main/popup/popup.js">popup/popup.js</a></li>

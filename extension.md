@@ -53,6 +53,10 @@ reload them.
 the bottom-right corner](/assets/images/screenshot-slides-overlay.png){:
 width="700" }
 
+Overlay size and fireworks aren't set here in the popup. They live on your
+[Account Settings](dashboard.html#presentation-overlay-settings) page, and any
+change there takes effect the next time you connect.
+
 ## Sessions from the extension
 
 Once you're connected, the popup shows a session area below the connect button.
