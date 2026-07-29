@@ -64,6 +64,11 @@ the slide (100% covers it edge to edge). Leave it unchecked and Speechwave
 uses its recommended size instead, which is handy if that recommendation ever
 changes. Toggle **Fireworks animations** on or off right below it.
 
+![Speechwave Account Settings page showing the Presentation overlay section,
+with Customize overlay size checked, the overlay size slider, and Fireworks
+animations](/assets/images/screenshot-account-settings-presentation-overlay.png){:
+width="700" }
+
 ## Sessions
 
 Each talk panel has a Sessions list below the slug. A session is one continuous
