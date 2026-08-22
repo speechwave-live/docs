@@ -41,8 +41,8 @@ need to leave and connect to a different talk.
 ## Present
 
 Open your Google Slides presentation. Reactions show up as a floating overlay
-in the bottom-right corner of the slide, in both the normal editor view and
-full-screen presentation mode.
+in the bottom-right corner of the slide, whether you're presenting directly
+from the editor, in a windowed Present view, or full-screen.
 
 **Important:** after installing or updating the extension, refresh any Google
 Slides tabs you already had open before you connect. Chrome doesn't load the
@@ -66,6 +66,12 @@ indicator that shows the current slide number, or a placeholder if none is
 detected yet. Click **Stop Session** when you're done presenting. Your
 [dashboard](dashboard.html) is where you rename sessions and review their
 analytics afterward.
+
+**Note:** slide-number tracking, and per-slide analytics on your dashboard
+afterward, require clicking **Present** in Google Slides. If you present
+directly from the editor without clicking Present, the emoji overlay still
+works, but the slide indicator stays on its placeholder and reactions aren't
+attributed to a slide.
 
 ![Speechwave Chrome extension popup connected to a talk with an active session
 running](/assets/images/screenshot-extension-popup-connected.png){: width="280"
