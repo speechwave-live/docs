@@ -35,7 +35,7 @@ Failures are caught and logged. A failed backup doesn't crash the GenServer or a
 
 Users can delete their own accounts, and a backup still contains the data as it was when the snapshot was taken. Restoring one would bring deleted accounts back. To prevent that, every deletion writes the user's id and the time to <code>deletions.db</code>, a separate SQLite file next to the main database. It holds no email or other personal details.
 
-The log is a separate file because a log kept inside the main database would be rolled back by a restore along with everything else. A normal restore of the main database leaves it alone. <code>DbBackup</code> snapshots it the same way and uploads it under its own key, so losing the whole volume costs at most an hour of entries.
+The log is a separate file because a log kept inside the main database would be rolled back by a restore along with everything else. A normal restore of the main database leaves it alone. <code>DbBackup</code> snapshots it the same way and uploads it under its own key, so losing the whole volume costs at most an hour of entries. Only recording a deletion creates the file. If it is missing, the app doesn't create an empty one and the backup skips it, so a lost log can't overwrite the good copy in storage.
 
 Ids older than 30 days are set to NULL the next time the app starts or someone deletes an account, leaving only the timestamp.
 
@@ -51,7 +51,7 @@ After restoring the main database from a backup, and before the app takes traffi
 Speechwave.Accounts.reapply_recorded_deletions()
 </pre></div>
 
-It deletes again every user whose id is in the log and returns how many it removed. It also raises the user id sequence to at least the highest logged id, so a new signup can't be handed an id that the log still lists.
+It deletes again every user whose id is in the log and returns how many it removed. If the whole volume was restored from a snapshot, the log was rolled back too, so the newer copy from object storage is passed in as an extra argument and its ids are applied as well. It also raises the user id sequence to at least the highest logged id, so a new signup can't be handed an id that the log still lists.
 
 ## Manual trigger
 
