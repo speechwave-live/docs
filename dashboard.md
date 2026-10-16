@@ -69,6 +69,22 @@ with Customize overlay size checked, the overlay size slider, and Fireworks
 animations](/assets/images/screenshot-account-settings-presentation-overlay.png){:
 width="700" }
 
+## Delete your account
+
+At the bottom of the Account Settings page, the **Danger zone** lets you delete
+your account yourself. Deleting it permanently removes your account and
+everything in it: your talks, sessions, reactions and settings. You can't undo
+it, and we can't recover it afterward.
+
+Click **Delete my account…**, then type your account email exactly as shown to
+confirm. The red **Delete my account** button stays disabled until what you
+typed matches. When you confirm, the deletion happens immediately and you're
+signed out. Deleted data is removed from our backups within 30 days.
+
+If you can't sign in, email
+[admin@speechwave.live](mailto:admin@speechwave.live) and we'll delete the
+account for you.
+
 ## Sessions
 
 Each talk panel has a Sessions list below the slug. A session is one continuous
