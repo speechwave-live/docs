@@ -9,6 +9,19 @@ nav_order: 10
 
 Speechwave runs on SQLite, and in production, <code>Speechwave.DbBackup</code> keeps that database backed up on a schedule. It's a GenServer, and it only starts when the right storage configuration is present, which means it never runs in local development.
 
+## Configuration
+
+All of the backup settings live under one key, <code>config :speechwave, Speechwave.DbBackup</code>. It has three values: <code>storage</code> (the bucket URL, bucket name and access keys), <code>req_options</code> (extra options merged into the upload request) and <code>tmp_dir</code> (where snapshots are written before upload).
+
+<div class="code-block"><span class="label">config.exs</span><pre>
+config :speechwave, Speechwave.DbBackup,
+  storage: nil,
+  req_options: [],
+  tmp_dir: "/tmp"
+</pre></div>
+
+In production, <code>runtime.exs</code> fills in <code>storage</code> from the <code>STORAGE_*</code> environment variables, but only when <code>STORAGE_BUCKET</code> is set. The application starts <code>DbBackup</code> only if <code>storage</code> is not nil, so a missing bucket means no backups and no errors. Tests set the same key with a fake bucket and a stubbed HTTP client, so they run the same code path as production.
+
 ## The schedule
 
 After boot, the first backup runs a short time later, and then on a repeating hourly interval after that.
@@ -35,7 +48,7 @@ Failures are caught and logged. A failed backup doesn't crash the GenServer or a
 
 Users can delete their own accounts, and a backup still contains the data as it was when the snapshot was taken. Restoring one would bring deleted accounts back. To prevent that, every deletion writes the user's id and the time to <code>deletions.db</code>, a separate SQLite file next to the main database. It holds no email or other personal details.
 
-The log is a separate file because a log kept inside the main database would be rolled back by a restore along with everything else. A normal restore of the main database leaves it alone. <code>DbBackup</code> snapshots it the same way and uploads it under its own key, so losing the whole volume costs at most an hour of entries. Only recording a deletion creates the file. If it is missing, the app doesn't create an empty one and the backup skips it, so a lost log can't overwrite the good copy in storage.
+The log is a separate file because a log kept inside the main database would be rolled back by a restore along with everything else. A normal restore of the main database leaves it alone. <code>DbBackup</code> snapshots it the same way and uploads it under its own key, so losing the whole volume costs at most an hour of entries. Only recording a deletion creates the file. If it is missing, the app doesn't create an empty one and the backup skips it, so a lost log can't overwrite the good copy in storage. Each snapshot step reports <code>:ok</code>, <code>:skip</code> or an error, which is how the backup knows to skip a missing log without treating it as a failure.
 
 Ids older than 30 days are set to NULL when the app starts, when someone deletes an account, and at the start of every hourly backup, leaving only the timestamp. The backup uploads the log after scrubbing, so the copy in storage doesn't hold expired ids either.
 
