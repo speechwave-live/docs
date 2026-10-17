@@ -65,10 +65,22 @@ The full set the attendee can pick from, straight from <a href="https://github.c
 ❤️ 😂 👏 🤯 🎉 😮 🎯 🔥 💡
 </pre></div>
 
+## Deleting a user
+
+Every table above hangs off a user through <code>on_delete: :delete_all</code> foreign keys: talks belong to a user, sessions to a talk, and reactions to a session. Deleting the <code>users</code> row therefore removes the whole tree, along with the user's consents, linked identities and login tokens. Nothing else references a user, so one delete is enough.
+
+The id of the deleted user is also written to a small separate SQLite file, <code>deletions.db</code>, with the time of the deletion. It holds a single table of two columns and nothing else about the person. After 30 days the id is set to NULL and only the timestamp stays. See [DB backup](/dev/explainer/db-backup.html) for why it exists and how it is used after a restore.
+
+<div class="callout">
+  <div class="callout-label">Side effect on statistics</div>
+  <p>The admin statistics are rebuilt from current rows, so deleting a user lowers the historical counts retroactively.</p>
+</div>
+
 ## Where the code lives
 
 <ul>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/talks/talk.ex">lib/speechwave/talks/talk.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/talks/talk_session.ex">lib/speechwave/talks/talk_session.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/reactions/reaction.ex">lib/speechwave/reactions/reaction.ex</a></li>
+  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/deletion_log.ex">lib/speechwave/deletion_log.ex</a></li>
 </ul>

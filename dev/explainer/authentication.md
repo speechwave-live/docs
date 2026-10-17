@@ -138,6 +138,10 @@ end
   </tbody>
 </table>
 
+### Deleting an account
+
+A user can delete their account from the Settings page after typing their email. The deletion removes the <code>users</code> row, which also removes every login token and linked identity through the foreign keys, so all sessions and sign-ins stop working at once. Speechwave doesn't hold tokens at the sign-in providers, so there is nothing to revoke there. Live connections are ended explicitly: the Chrome extension channel gets a disconnect broadcast and every LiveView session is disconnected. Admins can't delete their own accounts from Settings.
+
 ## Chrome extension auth
 
 The extension can't do magic links or OAuth, since it isn't a web page. Instead, every user gets an API key, auto-generated and visible in Account Settings, and the extension sends it as a join parameter when it connects to the Channel socket. See [WebSockets](/dev/explainer/websockets.html) for the exact check chain that key goes through.
