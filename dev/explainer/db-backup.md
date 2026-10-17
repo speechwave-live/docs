@@ -37,7 +37,7 @@ Users can delete their own accounts, and a backup still contains the data as it 
 
 The log is a separate file because a log kept inside the main database would be rolled back by a restore along with everything else. A normal restore of the main database leaves it alone. <code>DbBackup</code> snapshots it the same way and uploads it under its own key, so losing the whole volume costs at most an hour of entries. Only recording a deletion creates the file. If it is missing, the app doesn't create an empty one and the backup skips it, so a lost log can't overwrite the good copy in storage.
 
-Ids older than 30 days are set to NULL the next time the app starts or someone deletes an account, leaving only the timestamp.
+Ids older than 30 days are set to NULL when the app starts, when someone deletes an account, and at the start of every hourly backup, leaving only the timestamp. The backup uploads the log after scrubbing, so the copy in storage doesn't hold expired ids either.
 
 ## Deleted data and backups
 
@@ -51,7 +51,7 @@ After restoring the main database from a backup, and before the app takes traffi
 Speechwave.Accounts.reapply_recorded_deletions()
 </pre></div>
 
-It deletes again every user whose id is in the log and returns how many it removed. If the whole volume was restored from a snapshot, the log was rolled back too, so the newer copy from object storage is passed in as an extra argument and its ids are applied as well. It also raises the user id sequence to at least the highest logged id, so a new signup can't be handed an id that the log still lists.
+It deletes again every user whose id is in the log and returns how many it removed. If the whole volume was restored from a snapshot, the log was rolled back too, so the newer copy from object storage is passed in as an extra argument and its ids are applied as well, keeping their original deletion times. A file that isn't a deletion log is rejected and left unchanged. It also raises the user id sequence to at least the highest logged id, so a new signup can't be handed an id that the log still lists.
 
 ## Manual trigger
 

@@ -42,7 +42,7 @@ def join("reactions:" <> slug, %{"api_key" => api_key}, socket) do
        {:capacity, :ok} <-
          {:capacity, Plans.check(:max_participants, user.plan,
                        Presence.list("reactions:#{slug}") |> map_size())} do
-    Phoenix.PubSub.subscribe(Speechwave.PubSub, "user:#{user.id}:disconnect")
+    Phoenix.PubSub.subscribe(Speechwave.PubSub, UserAuth.extension_disconnect_topic(user.id))
     send(self(), :after_join)
     {:ok, join_payload(user), assign(socket, talk: talk, user: user)}
   else
