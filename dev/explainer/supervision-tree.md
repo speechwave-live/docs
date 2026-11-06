@@ -16,9 +16,13 @@ Speechwave.Application (supervisor)
 ├── DNSCluster                    (multi-node discovery)
 ├── Phoenix.PubSub                (name: Speechwave.PubSub)
 ├── Speechwave.RateLimiter        (GenServer + ETS)
+├── Speechwave.AudienceSlots      (audience places per talk)
 ├── Speechwave.AuthThrottle       (magic-link send throttling)
+├── Speechwave.DataExportThrottle (one data download per 5 minutes)
+├── Speechwave.Talks.SessionReaper          (closes abandoned sessions)
+├── Speechwave.Accounts.SuspiciousUserReaper (deletes unconfirmed accounts)
 ├── SpeechwaveWeb.Endpoint        (HTTP + both WebSocket endpoints)
-├── SpeechwaveWeb.Presence        (Channel capacity tracking)
+├── SpeechwaveWeb.Presence        (extension connection tracking)
 └── Speechwave.DbBackup           (only in production, once storage is configured)
 </pre></div>
 
@@ -26,7 +30,7 @@ The strategy is <code>:one_for_one</code>: if one child crashes, only that child
 
 <div class="callout">
   <div class="callout-label">Why :one_for_one is safe here</div>
-  <p>A one_for_one strategy assumes children are mostly independent. Speechwave's children fit that assumption well: RateLimiter, Presence, and DbBackup don't depend on each other, they each just do their own job and get restarted on their own if something goes wrong.</p>
+  <p>A one_for_one strategy assumes children are mostly independent. Speechwave's children fit that assumption well: RateLimiter, AudienceSlots, Presence, and DbBackup don't depend on each other, they each just do their own job and get restarted on their own if something goes wrong.</p>
 </div>
 
 ## What happens when each child crashes
@@ -42,9 +46,14 @@ The strategy is <code>:one_for_one</code>: if one child crashes, only that child
       <td>Cooldown state is lost; everyone effectively gets a fresh window. Acceptable by design.</td>
     </tr>
     <tr>
+      <td class="field">AudienceSlots</td>
+      <td>Restarts empty, so every audience place is forgotten</td>
+      <td>Up to the plan's limit of additional people can get in until existing visitors reconnect, and a deploy on a full talk can turn away someone who held a place. It fails open on purpose. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a>.</td>
+    </tr>
+    <tr>
       <td class="field">Presence</td>
       <td>Restarts, tracked presences clear</td>
-      <td>Participant count resets to zero until extensions reconnect, so capacity checks are briefly more permissive than usual.</td>
+      <td>The count of extension connections resets to zero until extensions reconnect, so the per-account connection check is briefly more permissive than usual.</td>
     </tr>
     <tr>
       <td class="field">DbBackup</td>
@@ -59,13 +68,14 @@ The strategy is <code>:one_for_one</code>: if one child crashes, only that child
   </tbody>
 </table>
 
-<code>AuthThrottle</code>'s crash behavior isn't covered here, since it hasn't been specifically verified against the rest of this table.
+The crash behavior of <code>AuthThrottle</code>, <code>DataExportThrottle</code>, and the two reapers isn't covered here, since it hasn't been specifically verified against the rest of this table.
 
 ## Where the code lives
 
 <ul>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/application.ex">lib/speechwave/application.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/rate_limiter.ex">lib/speechwave/rate_limiter.ex</a></li>
+  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/audience_slots.ex">lib/speechwave/audience_slots.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/auth_throttle.ex">lib/speechwave/auth_throttle.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/presence.ex">lib/speechwave_web/presence.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/db_backup.ex">lib/speechwave/db_backup.ex</a></li>

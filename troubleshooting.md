@@ -62,11 +62,34 @@ A few different messages can show up here, each with its own fix:
 - **"Invalid API key"**: copy your key fresh from [Account
   Settings](dashboard.html#finding-your-api-key) and re-paste it into the popup;
   it may be out of date.
-- **"Talk is at capacity"**: your plan's participant limit for this talk has
-  been reached. You can review your plan's limits on your
-  [dashboard](dashboard.html).
+- **"Too many Speechwave connections on this account"**: Speechwave allows up
+  to three extension connections per account at once, across all of your talks.
+  Close the extension in any browser or device you aren't using, then connect
+  again. Older versions of the extension show this as **"Talk is at capacity"**,
+  but it doesn't mean your audience is full. Your audience's limit is separate
+  (see below).
 - **"Please confirm your email before using the extension"**: confirm your
   email using the link Speechwave sent you, then reconnect.
+
+## Why does someone in my audience see "This talk is full"?
+
+On the free plan, only a limited number of people can be connected to a talk at
+once. Your [dashboard](dashboard.html#plan-usage) shows your number. When a talk
+is full, a new visitor sees "This talk is full" and a **Try again** button
+instead of the reaction buttons.
+
+- The limit counts people connected right now. As soon as someone closes the
+  page, their place opens up, and **Try again** reloads the page and lets the
+  next person in.
+- The same browser open in two tabs counts once.
+- Someone whose connection drops keeps their place for 30 seconds, so a phone
+  that briefly loses signal doesn't lose its spot.
+- Paid plans have no audience limit. See the [pricing
+  page](https://speechwave.live/pricing).
+
+Speechwave doesn't show you this during your talk. To check afterward whether it
+happened, open the session's [analytics
+page](dashboard.html#when-your-audience-hit-the-limit).
 
 ## Why is every reaction showing up twice on my slides?
 

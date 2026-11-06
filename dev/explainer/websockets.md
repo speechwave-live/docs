@@ -39,9 +39,7 @@ def join("reactions:" <> slug, %{"api_key" => api_key}, socket) do
   with {:talk, %Talks.Talk{} = talk} <- {:talk, Talks.get_talk_by_slug(slug)},
        {:user, %Accounts.User{} = user} <- {:user, Accounts.get_user_by_api_key(api_key)},
        {:owner, true} <- {:owner, talk.user_id == user.id},
-       {:capacity, :ok} <-
-         {:capacity, Plans.check(:max_participants, user.plan,
-                       Presence.list("reactions:#{slug}") |> map_size())} do
+       {:capacity, true} <- {:capacity, under_connection_limit?(user)} do
     Phoenix.PubSub.subscribe(Speechwave.PubSub, UserAuth.extension_disconnect_topic(user.id))
     send(self(), :after_join)
     {:ok, join_payload(user), assign(socket, talk: talk, user: user)}
@@ -49,7 +47,7 @@ def join("reactions:" <> slug, %{"api_key" => api_key}, socket) do
     {:talk, nil} -> {:error, %{reason: "not_found"}}
     {:user, nil} -> {:error, %{reason: "unauthorized"}}
     {:owner, false} -> {:error, %{reason: "unauthorized"}}
-    {:capacity, {:error, :limit_reached}} -> {:error, %{reason: "capacity_reached"}}
+    {:capacity, false} -> {:error, %{reason: "capacity_reached"}}
   end
 end
 </pre></div>
@@ -63,7 +61,7 @@ Four checks run in order, and each one has a specific failure reason:
   <tbody>
     <tr><td class="field">not_found</td><td>The slug doesn't match any talk</td></tr>
     <tr><td class="field">unauthorized</td><td>The API key doesn't resolve, or resolves to a user who doesn't own this talk</td></tr>
-    <tr><td class="field">capacity_reached</td><td>The owner's plan-based participant limit has been reached, tracked live via Presence. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a> for how limits work.</td></tr>
+    <tr><td class="field">capacity_reached</td><td>This account already has three extension connections open at once, counted live via Presence across all of its talks. It is an account-sharing guardrail, not an audience limit. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a> for how limits work.</td></tr>
   </tbody>
 </table>
 
@@ -107,8 +105,8 @@ Each browser tab gets its own bucket, keyed by its connection id. Taps inside a 
 </div>
 
 <div class="callout">
-  <div class="callout-label">Attendee count via Presence</div>
-  <p>The join-time capacity check above is backed by <code>Presence.track/3</code>, called once a join succeeds. Presence is what makes <code>Presence.list("reactions:#{slug}") |> map_size()</code> an accurate live headcount. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a> for how that count gets compared against a plan's limit.</p>
+  <div class="callout-label">Connection count via Presence</div>
+  <p>The join-time check above is backed by <code>Presence.track/3</code>, called once a join succeeds. Each connection registers itself under <code>presenters:&lt;user id&gt;</code>, and Presence removes the entry automatically when the channel process exits. That makes <code>Presence.list("presenters:#{user.id}") |> map_size()</code> an accurate count of that user's open connections. The check and the tracking aren't atomic, so two joins in the same instant can both pass, which is fine for a soft guardrail. Audience size is a different limit, enforced by <code>AudienceSlots</code>. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a>.</p>
 </div>
 
 There's also a client-side cooldown in the emoji buttons themselves, a disabled state plus a visible countdown, but that's UX polish. The ETS check above is the actual enforcement.

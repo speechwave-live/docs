@@ -7,7 +7,7 @@ nav_order: 8
 
 # Plans and limits
 
-Speechwave has three plan tiers, free, pro, and org, and two things they gate: how many people can join a talk at once, and how many full sessions can be recorded in a month.
+Speechwave has three plan tiers, free, pro, and org, and two things they gate: how many audience members can be connected to a talk at once, and how many full sessions can be recorded in a month. A separate guardrail limits how many extension connections one account can open.
 
 <table class="schema-table">
   <thead>
@@ -15,10 +15,10 @@ Speechwave has three plan tiers, free, pro, and org, and two things they gate: h
   </thead>
   <tbody>
     <tr>
-      <td class="field">Participants per talk</td>
+      <td class="field">People connected at once, per talk</td>
       <td>Capped, see <a href="https://speechwave.live/pricing">pricing</a></td>
       <td>Unlimited</td>
-      <td><code>ReactionChannel.join/3</code></td>
+      <td><code>TalkLive</code>, using <code>AudienceSlots</code></td>
     </tr>
     <tr>
       <td class="field">Full sessions per month</td>
@@ -33,7 +33,23 @@ Pro and org accounts share the same unlimited treatment on both of these, so if 
 
 ## Where each limit is enforced
 
-The **participant cap** is checked when the Chrome extension tries to join the reactions Channel, against a live headcount from Presence. A join beyond the limit fails with a capacity error. See [WebSockets](/dev/explainer/websockets.html) for the full join check chain.
+The **audience cap** is checked when an attendee opens the audience page, not when the speaker's extension connects. Once the attendee's browser has sent its anonymous audience id, <code>TalkLive</code> asks <code>AudienceSlots.claim/4</code> for a place. If the talk is full, the visitor gets a "This talk is full" panel with a **Try again** link, is never subscribed to the reaction stream, and their <code>react</code> events are ignored. Paid plans skip the check entirely and never call <code>AudienceSlots</code>.
+
+<code>AudienceSlots</code> is a small GenServer that owns the places:
+
+- **Serialized claims.** One process handles every claim, so two people can't both take the last place.
+- **One person, one place.** A place is keyed by a SHA-256 of the browser's audience id (or of the LiveView's own id when the browser sends none), so a second tab or a reconnect shares it. The raw id never reaches the server's state.
+- **A 30 second grace period.** Each LiveView connection is monitored. When the last connection for a place ends, the place is held for 30 seconds before it frees up, so a phone that briefly loses signal keeps its spot. A reconnect inside that window cancels the release, and each scheduled release carries a unique reference so a stale timer can't free a place that was claimed again.
+- **Memory only.** Places live in the process, not the database, and are lost on a restart, after which the first visitors to reconnect win the places.
+
+<div class="callout">
+  <div class="callout-label">Why not Presence?</div>
+  <p>Presence removes an entry the moment its last process leaves, so it can't hold a place through a grace period, and counting first then tracking leaves a gap where two people can both take the last place. A GenServer that serializes claims closes both.</p>
+</div>
+
+The first time a visitor is turned away during a session, <code>TalkLive</code> stores the time in <code>talk_sessions.participant_limit_hit_at</code> (later turn-aways skip the write). The speaker is never told during the talk. The [analytics page](/dev/explainer/analytics.html) shows it afterward.
+
+The **extension guardrail** is separate and has nothing to do with audience size. <code>ReactionChannel.join/3</code> counts the user's live extension connections in Presence under <code>presenters:&lt;user id&gt;</code> and rejects a fourth with <code>capacity_reached</code>. It exists to discourage sharing one account widely, so it is the same for every plan. See [WebSockets](/dev/explainer/websockets.html) for the full join check chain.
 
 The **session cap** is checked when the extension sends a <code>start_session</code> message (see [Talk sessions](/dev/explainer/talk-sessions.html)). A session only counts toward that monthly total once it's run long enough to be considered "full", short recordings don't count against it.
 
@@ -46,6 +62,8 @@ The **session cap** is checked when the extension sends a <code>start_session</c
 
 <ul>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/plans.ex">lib/speechwave/plans.ex</a></li>
+  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/audience_slots.ex">lib/speechwave/audience_slots.ex</a></li>
+  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/live/talk_live.ex">lib/speechwave_web/live/talk_live.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/channels/reaction_channel.ex">lib/speechwave_web/channels/reaction_channel.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/presence.ex">lib/speechwave_web/presence.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/talks.ex">lib/speechwave/talks.ex</a></li>

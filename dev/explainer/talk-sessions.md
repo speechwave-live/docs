@@ -37,12 +37,12 @@ Idempotency matters here because sessions get started and stopped from a Chrome 
 
 <div class="callout">
   <div class="callout-label">Where the check fires</div>
-  <p>Before creating a session, the channel checks the talk owner's plan against how many full sessions they've already recorded this month. Free-tier accounts have a participant cap and a monthly session cap; paid tiers don't. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a> for how that's enforced, and <a href="https://speechwave.live/pricing">the pricing page</a> for current numbers. If the cap is hit, the channel replies with <code>session_limit_reached</code> and no session is created. The dashboard also reads the count at page load, so a speaker can see their usage before they run into the wall.</p>
+  <p>Before creating a session, the channel checks the talk owner's plan against how many full sessions they've already recorded this month. Free-tier accounts have an audience cap and a monthly session cap; paid tiers don't. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a> for how that's enforced, and <a href="https://speechwave.live/pricing">the pricing page</a> for current numbers. If the cap is hit, the channel replies with <code>session_limit_reached</code> and no session is created. The dashboard also reads the count at page load, so a speaker can see their usage before they run into the wall.</p>
 </div>
 
 A "full" session, for the purposes of that monthly count, is one that runs past a short minimum length, so a session ended almost immediately doesn't count against the cap.
 
-The channel also tracks each connected participant through <code>SpeechwaveWeb.Presence</code>, which feeds the participant-capacity check on join (see [WebSockets](/dev/explainer/websockets.html)), and it subscribes to a per-user disconnect topic, so a server-side logout or an API key regeneration force-disconnects the extension's channel right away.
+The channel also tracks each extension connection through <code>SpeechwaveWeb.Presence</code>, which feeds the per-account connection check on join (see [WebSockets](/dev/explainer/websockets.html)), and it subscribes to a per-user disconnect topic, so a server-side logout or an API key regeneration force-disconnects the extension's channel right away.
 
 ## Where the code lives
 
