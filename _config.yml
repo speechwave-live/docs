@@ -21,6 +21,8 @@ aux_links:
 aux_links_new_tab: true
 
 exclude:
+  - AGENTS.md
+  - CLAUDE.md
   - mise.toml
   - pitchfork.toml
 
