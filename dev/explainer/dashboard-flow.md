@@ -9,11 +9,11 @@ nav_order: 12
 
 The dashboard is where a speaker's day starts, before a single attendee has opened a link. It's a different LiveView, and a different part of the workflow, than [Analytics](/dev/explainer/analytics.html): the dashboard is about setting a talk up, analytics is about reviewing it afterward.
 
-Reaching <code>/dashboard</code> requires a signed-in user, using the same login covered in [Authentication](/dev/explainer/authentication.html): a magic link or an OAuth provider, no separate password.
+Reaching <code>/dashboard</code> requires a signed-in user, using the same sign in covered in [Authentication](/dev/explainer/authentication.html): a sign-in link or an OAuth provider, no separate password.
 
 ## Creating a talk
 
-A speaker enters a title, and the slug auto-generates from it. The talk is scoped to the logged-in user through <code>Talks.create_talk(scope, attrs)</code>, which sets the owning user id from the current scope rather than from anything client-supplied, the same Scope pattern covered in [Authentication](/dev/explainer/authentication.html).
+A speaker enters a title, and the slug auto-generates from it. The talk is scoped to the signed-in user through <code>Talks.create_talk(scope, attrs)</code>, which sets the owning user id from the current scope rather than from anything client-supplied, the same Scope pattern covered in [Authentication](/dev/explainer/authentication.html).
 
 ## Getting a QR code
 

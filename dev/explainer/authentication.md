@@ -11,8 +11,8 @@ Speechwave never asks anyone for a password. There are two ways to sign in, and 
 
 <div class="two-col">
   <div class="info-card">
-    <div class="info-card-label">Magic link</div>
-    <p>Enter your email, get a one-time link. Clicking it logs you in. The token is single-use and gets deleted the moment it's consumed.</p>
+    <div class="info-card-label">Sign-in link</div>
+    <p>Enter your email, get a one-time link. Clicking it signs you in. The token is single-use and gets deleted the moment it's consumed.</p>
   </div>
   <div class="info-card">
     <div class="info-card-label">OAuth</div>
@@ -23,18 +23,18 @@ Speechwave never asks anyone for a password. There are two ways to sign in, and 
 ## Routing
 
 <div class="code-block"><span class="label">Auth routes</span><pre>
-GET    /users/log-in                 UserLive.Login, :new
-GET    /users/magic_link/:token      UserSessionController, :magic_link
-DELETE /users/log-out                UserSessionController, :delete
+GET    /users/sign-in                UserLive.SignIn, :new
+GET    /users/sign-in-link/:token    UserSessionController, :sign_in_link
+DELETE /users/sign-out               UserSessionController, :delete
 GET    /auth/:provider               UserSessionController, :oauth_authorize
 GET    /auth/:provider/callback      UserSessionController, :oauth_callback
 </pre></div>
 
-## The magic link flow
+## The sign-in link flow
 
 <div class="stepper">
   <div class="stepper-header">
-    <div class="stepper-title">Magic link walkthrough</div>
+    <div class="stepper-title">Sign-in link walkthrough</div>
     <div class="stepper-dots"></div>
   </div>
   <div class="stepper-body">
@@ -43,7 +43,7 @@ GET    /auth/:provider/callback      UserSessionController, :oauth_callback
       <div class="step-diagram">
         <div class="node active">Browser</div>
         <div class="arrow">→</div>
-        <div class="node">/users/log-in</div>
+        <div class="node">/users/sign-in</div>
       </div>
       <div class="step-desc">The user enters an email address. The server finds or creates an account for it. A link goes out either way, whether or not the account already existed, so a stranger can't use the response to guess who has a Speechwave account.</div>
     </div>
@@ -63,7 +63,7 @@ GET    /auth/:provider/callback      UserSessionController, :oauth_callback
       <div class="step-diagram">
         <div class="node dim">Inbox</div>
         <div class="arrow">→</div>
-        <div class="node active">/users/magic_link/:token</div>
+        <div class="node active">/users/sign-in-link/:token</div>
       </div>
       <div class="step-desc">UserSessionController consumes the token. It's single-use: the moment it's checked, it's deleted, so a link can't be replayed.</div>
     </div>
@@ -90,12 +90,12 @@ GET    /auth/:provider/callback      UserSessionController, :oauth_callback
 
 OAuth covers two different situations with the same provider code:
 
-- **Login**: find or create an account by provider and provider account id, or match an existing account by email and link the new provider to it.
-- **Connect**: an already signed-in user adds another provider from Settings, so they can log in either way later.
+- **Sign in**: find or create an account by provider and provider account id, or match an existing account by email and link the new provider to it.
+- **Connect**: an already signed-in user adds another provider from Settings, so they can sign in either way later.
 
 <div class="callout">
   <div class="callout-label">Email verification guard</div>
-  <p>OAuth login requires the provider to claim the email is verified. If that claim is missing or false, the login is rejected. Otherwise a provider could vouch for an email address nobody actually controls.</p>
+  <p>OAuth sign-in requires the provider to claim the email is verified. If that claim is missing or false, the sign-in is rejected. Otherwise a provider could vouch for an email address nobody actually controls.</p>
 </div>
 
 ## The Scope struct
@@ -121,7 +121,7 @@ end
     <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
   </thead>
   <tbody>
-    <tr><td class="field">email</td><td class="type">string</td><td>The login identity, no password stored alongside it</td></tr>
+    <tr><td class="field">email</td><td class="type">string</td><td>The sign-in identity, no password stored alongside it</td></tr>
     <tr><td class="field">plan</td><td class="type">atom</td><td>free, pro, or org, see Plans and limits</td></tr>
     <tr><td class="field">api_key</td><td class="type">string</td><td>A long random key, auto-generated, used by the Chrome extension</td></tr>
   </tbody>
@@ -140,11 +140,11 @@ end
 
 ### Deleting an account
 
-A user can delete their account from the Settings page after typing their email. The deletion removes the <code>users</code> row, which also removes every login token and linked identity through the foreign keys, so all sessions and sign-ins stop working at once. Speechwave doesn't hold tokens at the sign-in providers, so there is nothing to revoke there. Live connections are ended explicitly: the Chrome extension channel gets a disconnect broadcast and every LiveView session is disconnected. Admins can't delete their own accounts from Settings.
+A user can delete their account from the Settings page after typing their email. The deletion removes the <code>users</code> row, which also removes every sign-in token and linked identity through the foreign keys, so all sessions and sign-ins stop working at once. Speechwave doesn't hold tokens at the sign-in providers, so there is nothing to revoke there. Live connections are ended explicitly: the Chrome extension channel gets a disconnect broadcast and every LiveView session is disconnected. Admins can't delete their own accounts from Settings.
 
 ## Chrome extension auth
 
-The extension can't do magic links or OAuth, since it isn't a web page. Instead, every user gets an API key, auto-generated and visible in Account Settings, and the extension sends it as a join parameter when it connects to the Channel socket. See [WebSockets](/dev/explainer/websockets.html) for the exact check chain that key goes through.
+The extension can't do sign-in links or OAuth, since it isn't a web page. Instead, every user gets an API key, auto-generated and visible in Account Settings, and the extension sends it as a join parameter when it connects to the Channel socket. See [WebSockets](/dev/explainer/websockets.html) for the exact check chain that key goes through.
 
 ## Where the code lives
 
@@ -154,6 +154,6 @@ The extension can't do magic links or OAuth, since it isn't a web page. Instead,
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/accounts/user_token.ex">lib/speechwave/accounts/user_token.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/accounts/user_identity.ex">lib/speechwave/accounts/user_identity.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/controllers/user_session_controller.ex">lib/speechwave_web/controllers/user_session_controller.ex</a></li>
-  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/live/user_live/login.ex">lib/speechwave_web/live/user_live/login.ex</a></li>
+  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/live/user_live/sign_in.ex">lib/speechwave_web/live/user_live/sign_in.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/user_auth.ex">lib/speechwave_web/user_auth.ex</a></li>
 </ul>

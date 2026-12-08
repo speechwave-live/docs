@@ -8,7 +8,7 @@ nav_order: 5
 ## Why am I not getting a new magic link when I request one?
 
 Speechwave rate-limits magic-link requests, both by email address and by the
-IP address they come from, to stop the login form from being hammered by
+IP address they come from, to stop the sign-in form from being hammered by
 scripts. The confirmation screen looks the same either way, so a throttled
 request looks identical to one that actually sent an email.
 

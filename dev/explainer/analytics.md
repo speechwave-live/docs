@@ -9,7 +9,7 @@ nav_order: 13
 
 Once a talk is over, a speaker can review how it landed: a reaction timeline, a breakdown of every slide, and how many people reacted. That review happens at <code>/sessions/:id</code>, inside the same authenticated area as the dashboard, with one extra check layered on top.
 
-<code>SessionAnalyticsLive.mount/3</code> calls <code>Talks.get_talk!(current_scope, session.talk_id)</code>, which raises if the session's talk isn't owned by the current user. Being logged in isn't enough on its own, you specifically have to own the talk the session belongs to.
+<code>SessionAnalyticsLive.mount/3</code> calls <code>Talks.get_talk!(current_scope, session.talk_id)</code>, which raises if the session's talk isn't owned by the current user. Being signed in isn't enough on its own, you specifically have to own the talk the session belongs to.
 
 ## The aggregation query
 
