@@ -137,7 +137,7 @@ end</code></pre>
   <li>Provides <code>errors_on/1</code>, a helper for asserting on changeset validation errors</li>
 </ul>
 
-<p>For web/LiveView tests, you use <code>SpeechwaveWeb.ConnCase</code> instead, which does the same sandbox setup <em>plus</em> provides a <code>conn</code> (test HTTP connection) and login helpers.</p>
+<p>For web/LiveView tests, you use <code>SpeechwaveWeb.ConnCase</code> instead, which does the same sandbox setup <em>plus</em> provides a <code>conn</code> (test HTTP connection) and sign-in helpers.</p>
 
 <div class="key-insight">
 <strong>Key insight:</strong> The database sandbox is why you don't need a <code>DatabaseCleaner</code> gem. Every test automatically gets a clean database. Insert whatever you want, it's all rolled back. This is set up in <code>data_case.ex</code> and you never need to think about it.
@@ -152,7 +152,7 @@ end</code></pre>
   {:ok, user} =
     attrs
     |> valid_user_attributes()
-    |> Accounts.register_user()
+    |> Accounts.create_user()
 
   user
 end</code></pre>
@@ -187,10 +187,10 @@ end</code></pre>
 <p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/test/speechwave_web/live/dashboard_live_test.exs#L10-L12">test/speechwave_web/live/dashboard_live_test.exs:10-12</a></p>
 <pre><code>setup %{conn: conn} do
   user = user_fixture()
-  %{conn: log_in_user(conn, user), user: user}
+  %{conn: sign_in_user(conn, user), user: user}
 end</code></pre>
 
-<p>This setup receives the <code>conn</code> that <code>ConnCase</code> already provided, logs in a user, and passes both to the tests.</p>
+<p>This setup receives the <code>conn</code> that <code>ConnCase</code> already provided, signs in a user, and passes both to the tests.</p>
 
 <div class="ruby">
 <strong>Rails equivalent:</strong>

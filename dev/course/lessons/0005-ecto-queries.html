@@ -255,7 +255,7 @@ where: fragment("(strftime('%s', ?) - strftime('%s', ?)) > ?", s.ended_at, s.sta
       Repo.preload(identity, :user).user
 
     nil ->
-      with {:ok, user} <- register_or_get_user_by_email(email),
+      with {:ok, user} <- get_or_create_user_by_email(email),
            {:ok, _identity} <-
              %UserIdentity{}
              |> UserIdentity.changeset(%{provider: provider, uid: uid, user_id: user.id})
@@ -271,7 +271,7 @@ end</code></pre>
 
 <div class="ruby">
 <strong>Ruby equivalent (roughly):</strong>
-<pre><code>user = register_or_get_user_by_email(email)
+<pre><code>user = get_or_create_user_by_email(email)
 raise ActiveRecord::Rollback unless user
 
 identity = UserIdentity.create!(provider: provider, uid: uid, user_id: user.id)

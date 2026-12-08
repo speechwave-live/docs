@@ -119,7 +119,7 @@ end</code></pre>
 <p>This is the most common pipe pattern in Phoenix apps. You'll see it dozens of times in Speechwave:</p>
 
 <p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/accounts.ex#L174-L177">lib/speechwave/accounts.ex:174-177</a></p>
-<pre><code>def register_user(attrs) do
+<pre><code>def create_user(attrs) do
   %User{}
   |> User.email_changeset(attrs)
   |> Repo.insert()
@@ -283,7 +283,7 @@ end</code></pre>
 <p>And from the <code>with</code> construct (a topic for a future lesson, but worth previewing):</p>
 
 <p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/accounts.ex#L226-L234">lib/speechwave/accounts.ex:226-234</a></p>
-<pre><code>with {:ok, user} <- register_or_get_user_by_email(email),
+<pre><code>with {:ok, user} <- get_or_create_user_by_email(email),
      {:ok, _identity} <-
        %UserIdentity{}
        |> UserIdentity.changeset(%{provider: provider, uid: uid, user_id: user.id})

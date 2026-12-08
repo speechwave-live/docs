@@ -128,7 +128,7 @@ refute_receive %Phoenix.Socket.Broadcast{event: "event_name"}, 200</code></pre>
 <table>
 <tr><th>Base</th><th>Use for</th><th>Provides</th></tr>
 <tr><td><code>DataCase</code></td><td>Context / schema tests</td><td>DB sandbox, Ecto imports, <code>errors_on/1</code></td></tr>
-<tr><td><code>ConnCase</code></td><td>Controller / LiveView tests</td><td>DB sandbox + <code>conn</code>, <code>log_in_user/2</code></td></tr>
+<tr><td><code>ConnCase</code></td><td>Controller / LiveView tests</td><td>DB sandbox + <code>conn</code>, <code>sign_in_user/2</code></td></tr>
 <tr><td><code>ChannelCase</code></td><td>Channel tests</td><td>DB sandbox + channel helpers</td></tr>
 </table>
 
