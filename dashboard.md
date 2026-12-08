@@ -107,12 +107,12 @@ Click **Analytics** next to any session to see how your audience reacted.
 At the top, a row of boxes summarizes the session:
 
 - **Total Reactions**: every reaction the audience sent.
-- **People Reacting**: how many different audience members sent at least one reaction.
+- **Reacting participants**: how many different participants sent at least one reaction.
 - **Top Slide**: the slide that got the most reactions.
 - **Top Reaction**: the emoji your audience sent most often.
 
 A box is left out when there's nothing to show. Sessions recorded before
-Speechwave started counting people, for example, don't have People Reacting.
+Speechwave started counting participants, for example, don't have Reacting participants.
 
 ### Reactions over time
 
@@ -142,8 +142,8 @@ Reactions with no slide number, the "General" group, don't get a label either.
 
 Under the chart, the page breaks reactions down slide by slide, with a count for
 each emoji your audience sent on that slide, so you can see exactly which
-moments landed. Each slide's heading also shows how many different people
-reacted to it, such as "3 people".
+moments landed. Each slide's heading also shows how many different participants
+reacted to it, such as "3 participants".
 
 ### Comparing sessions
 
