@@ -24,7 +24,7 @@ One row per conference talk, owned by a user.
   </tbody>
 </table>
 
-The slug is the thread that ties all three actors together: it's in the attendee's URL, it's the PubSub topic name, and it's the Channel topic the extension joins. One string, three jobs.
+The slug is the thread that ties all three actors together: it's in the participant's URL, it's the PubSub topic name, and it's the Channel topic the extension joins. One string, three jobs.
 
 ## talk_sessions
 
@@ -59,9 +59,9 @@ One row per emoji tap, but only while a session is recording.
   </tbody>
 </table>
 
-The full set the attendee can pick from, straight from <a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/live/talk_live.ex">talk_live.ex</a>, is:
+The full set a participant can pick from, straight from <a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/live/talk_live.ex">talk_live.ex</a>, is:
 
-<div class="code-block"><span class="label">Attendee emoji set</span><pre>
+<div class="code-block"><span class="label">Participant emoji set</span><pre>
 ❤️ 😂 👏 🤯 🎉 😮 🎯 🔥 💡
 </pre></div>
 

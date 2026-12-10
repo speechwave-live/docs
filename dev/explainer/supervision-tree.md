@@ -48,7 +48,7 @@ The strategy is <code>:one_for_one</code>: if one child crashes, only that child
     <tr>
       <td class="field">AudienceSlots</td>
       <td>Restarts empty, so every audience place is forgotten</td>
-      <td>Up to the plan's limit of additional people can get in until existing visitors reconnect, and a deploy on a full talk can turn away someone who held a place. It fails open on purpose. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a>.</td>
+      <td>Up to the plan's limit of additional people can get in until existing participants reconnect, and a deploy on a full talk can turn away someone who held a place. It fails open on purpose. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a>.</td>
     </tr>
     <tr>
       <td class="field">Presence</td>

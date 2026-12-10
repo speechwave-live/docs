@@ -75,7 +75,7 @@ A few different messages can show up here, each with its own fix:
 
 On the free plan, only a limited number of people can be connected to a talk at
 once. Your [dashboard](dashboard.html#plan-usage) shows your number. When a talk
-is full, a new visitor sees "This talk is full" and a **Try again** button
+is full, a new participant sees "This talk is full" and a **Try again** button
 instead of the reaction buttons.
 
 - The limit counts people connected right now. As soon as someone closes the

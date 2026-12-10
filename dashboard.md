@@ -15,7 +15,7 @@ adding a new one. Just give it a title and Speechwave generates a URL slug (you
 can edit the slug if you'd like something more memorable). Select a talk from
 the list to open its panel, which shows:
 
-- **The audience URL**: the link you share with attendees, with a button to copy it.
+- **The audience URL**: the link you share with participants, with a button to copy it.
 - **A QR code**: project it on a slide, or download it as a PNG for handouts or a title slide.
 - **The talk slug**: labeled "Slug for browser extension," with its own copy button.
 
@@ -188,7 +188,7 @@ plans have no participant limit.
 - **A dropped connection keeps its place for 30 seconds.** If a phone loses its
   signal for a moment and reconnects, that person doesn't lose their spot to
   someone else.
-- **When a talk is full,** a new visitor sees a "This talk is full" message with
+- **When a talk is full,** a new participant sees a "This talk is full" message with
   a **Try again** button instead of the reaction buttons, and they don't see the
   reaction stream. Pressing the button reloads the page and gets them in if a
   place has opened up.

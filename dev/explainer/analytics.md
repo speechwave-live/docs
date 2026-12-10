@@ -34,7 +34,7 @@ end
 
 ## People counts
 
-Each reaction stores a one-way hash of the session and the browser's anonymous audience id, never the id itself. <code>Reactions.count_audience/1</code> counts the distinct hashes for the session summary, and <code>Reactions.slide_audience_counts/1</code> does the same per slide, so each slide heading can say "3 people". Reactions sent before the browser's id arrived have no hash and aren't counted as people. Nothing in the analytics data can be linked to a person across sessions.
+Each reaction stores a participant key: a one-way hash of the session and the browser's anonymous UUID, never the UUID itself. <code>Reactions.count_audience/1</code> counts the distinct hashes for the session summary, and <code>Reactions.slide_audience_counts/1</code> does the same per slide, so each slide heading can say "3 people". Reactions sent before the browser's UUID arrived have no participant key and aren't counted as people. Nothing in the analytics data can be linked to a person across sessions.
 
 ## The reaction timeline
 
@@ -59,7 +59,7 @@ At <code>/sessions/:id/compare/:other_id</code>, both sessions load and render s
 
 ## When the participant limit was hit
 
-If a free-plan talk turned someone away during the session, <code>talk_sessions.participant_limit_hit_at</code> holds the time of the first turn-away. The page shows it as a relative time computed on the server ("23 minutes after the session began") plus a clock time in a <code>&lt;time&gt;</code> element. A small colocated hook, <code>.LocalTime</code>, rewrites that element into the viewer's own time zone in the browser. The server-rendered text is labelled UTC, so a visitor without JavaScript still sees a correct time. See [Plans and limits](/dev/explainer/plans-limits.html).
+If a free-plan talk turned someone away during the session, <code>talk_sessions.participant_limit_hit_at</code> holds the time of the first turn-away. The page shows it as a relative time computed on the server ("23 minutes after the session began") plus a clock time in a <code>&lt;time&gt;</code> element. A small colocated hook, <code>.LocalTime</code>, rewrites that element into the speaker's own time zone in the browser. The server-rendered text is labelled UTC, so a speaker without JavaScript still sees a correct time. See [Plans and limits](/dev/explainer/plans-limits.html).
 
 ## Route placement
 

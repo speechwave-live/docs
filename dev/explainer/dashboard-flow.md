@@ -7,7 +7,7 @@ nav_order: 12
 
 # Dashboard flow
 
-The dashboard is where a speaker's day starts, before a single attendee has opened a link. It's a different LiveView, and a different part of the workflow, than [Analytics](/dev/explainer/analytics.html): the dashboard is about setting a talk up, analytics is about reviewing it afterward.
+The dashboard is where a speaker's day starts, before a single participant has opened a link. It's a different LiveView, and a different part of the workflow, than [Analytics](/dev/explainer/analytics.html): the dashboard is about setting a talk up, analytics is about reviewing it afterward.
 
 Reaching <code>/dashboard</code> requires a signed-in user, using the same sign in covered in [Authentication](/dev/explainer/authentication.html): a sign-in link or an OAuth provider, no separate password.
 
@@ -17,7 +17,7 @@ A speaker enters a title, and the slug auto-generates from it. The talk is scope
 
 ## Getting a QR code
 
-Each talk gets a QR code, meant for display on the speaker's first slide so attendees can scan it and land straight on the talk's page. The <code>QRCode</code> module wraps the <code>EQRCode</code> library to produce a PNG encoded as a base64 data URI, ready to drop into an <code>&lt;img&gt;</code> tag or offer as a download.
+Each talk gets a QR code, meant for display on the speaker's first slide so participants can scan it and land straight on the talk's page. The <code>QRCode</code> module wraps the <code>EQRCode</code> library to produce a PNG encoded as a base64 data URI, ready to drop into an <code>&lt;img&gt;</code> tag or offer as a download.
 
 <div class="code-block"><span class="label">qr_code.ex</span><pre>
 url = SpeechwaveWeb.Endpoint.url() <> "/t/#{talk.slug}"

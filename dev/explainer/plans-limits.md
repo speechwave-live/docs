@@ -33,21 +33,21 @@ Paid plan accounts share the same unlimited treatment on both of these, so if yo
 
 ## Where each limit is enforced
 
-The **participant limit** is checked when an attendee opens the audience page, not when the speaker's extension connects. Once the attendee's browser has sent its anonymous audience id, <code>TalkLive</code> asks <code>AudienceSlots.claim/4</code> for a place. If the talk is full, the visitor gets a "This talk is full" panel with a **Try again** link, is never subscribed to the reaction stream, and their <code>react</code> events are ignored. Paid plans skip the check entirely and never call <code>AudienceSlots</code>.
+The **participant limit** is checked when a participant opens the audience page, not when the speaker's extension connects. Once the participant's browser has sent its anonymous UUID, <code>TalkLive</code> asks <code>AudienceSlots.claim/4</code> for a place. If the talk is full, the participant gets a "This talk is full" panel with a **Try again** link, is never subscribed to the reaction stream, and their <code>react</code> events are ignored. Paid plans skip the check entirely and never call <code>AudienceSlots</code>.
 
 <code>AudienceSlots</code> is a small GenServer that owns the places:
 
 - **Serialized claims.** One process handles every claim, so two people can't both take the last place.
-- **One person, one place.** A place is keyed by a SHA-256 of the browser's audience id (or of the LiveView's own id when the browser sends none), so a second tab or a reconnect shares it. The raw id never reaches the server's state.
+- **One person, one place.** A place is keyed by a SHA-256 of the browser's UUID (or of the LiveView's own id when the browser sends none), so a second tab or a reconnect shares it. The raw UUID never reaches the server's state.
 - **A 30 second grace period.** Each LiveView connection is monitored. When the last connection for a place ends, the place is held for 30 seconds before it frees up, so a phone that briefly loses signal keeps its spot. A reconnect inside that window cancels the release, and each scheduled release carries a unique reference so a stale timer can't free a place that was claimed again.
-- **Memory only.** Places live in the process, not the database, and are lost on a restart, after which the first visitors to reconnect win the places.
+- **Memory only.** Places live in the process, not the database, and are lost on a restart, after which the first participants to reconnect win the places.
 
 <div class="callout">
   <div class="callout-label">Why not Presence?</div>
   <p>Presence removes an entry the moment its last process leaves, so it can't hold a place through a grace period, and counting first then tracking leaves a gap where two people can both take the last place. A GenServer that serializes claims closes both.</p>
 </div>
 
-The first time a visitor is turned away during a session, <code>TalkLive</code> stores the time in <code>talk_sessions.participant_limit_hit_at</code> (later turn-aways skip the write). The speaker is never told during the talk. The [analytics page](/dev/explainer/analytics.html) shows it afterward.
+The first time a participant is turned away during a session, <code>TalkLive</code> stores the time in <code>talk_sessions.participant_limit_hit_at</code> (later turn-aways skip the write). The speaker is never told during the talk. The [analytics page](/dev/explainer/analytics.html) shows it afterward.
 
 The **extension guardrail** is separate and has nothing to do with audience size. <code>ReactionChannel.join/3</code> counts the user's live extension connections in Presence under <code>speakers:&lt;user id&gt;</code> and rejects a fourth with <code>capacity_reached</code>. It exists to discourage sharing one account widely, so it is the same for every plan. See [WebSockets](/dev/explainer/websockets.html) for the full join check chain.
 

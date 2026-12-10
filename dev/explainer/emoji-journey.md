@@ -7,11 +7,11 @@ nav_order: 4
 
 # Emoji journey
 
-This is the core loop of the whole product: an attendee taps an emoji on their phone, and a second later it's animating on the speaker's slide. Here's how that trip actually works, from the moment the page loads to the moment it lands on Google Slides.
+This is the core loop of the whole product: a participant taps an emoji on their phone, and a second later it's animating on the speaker's slide. Here's how that trip actually works, from the moment the page loads to the moment it lands on Google Slides.
 
 ## How the attendee's page gets wired up
 
-When an attendee opens <code>/t/my-talk</code>, <code>TalkLive.mount/3</code> runs twice: once for the initial HTTP render, and again once the WebSocket connects.
+When a participant opens <code>/t/my-talk</code>, <code>TalkLive.mount/3</code> runs twice: once for the initial HTTP render, and again once the WebSocket connects.
 
 <div class="code-block"><span class="label">talk_live.ex</span><pre>
 def mount(%{"slug" => slug}, _session, socket) do
@@ -29,7 +29,7 @@ def mount(%{"slug" => slug}, _session, socket) do
 end
 </pre></div>
 
-<code>connected?(socket)</code> is false on the first render and true once the socket upgrades, so subscribing only when connected avoids subscribing twice. The owner's plan decides what happens next. On a plan with no participant limit the visitor starts with a place (<code>slot: :held</code>) and subscribes right away. On a limited plan the visitor starts <code>:pending</code> and subscribes to nothing until the browser sends its anonymous audience id and <code>AudienceSlots</code> grants a place. A visitor who is turned away sees a "This talk is full" panel, gets no reactions, and can't react. See [Plans and limits](/dev/explainer/plans-limits.html). Two PubSub topics get subscribed once a place is held: <code>reactions:#{slug}</code>, which this chapter is about, and <code>slides:#{slug}</code>, covered in [Slide tracking](/dev/explainer/slide-tracking.html). An unknown slug redirects home instead of erroring. And <code>session_id: socket.id</code> gets set once here, then used throughout as the rate limiter's bucket key.
+<code>connected?(socket)</code> is false on the first render and true once the socket upgrades, so subscribing only when connected avoids subscribing twice. The owner's plan decides what happens next. On a plan with no participant limit the participant starts with a place (<code>slot: :held</code>) and subscribes right away. On a limited plan the participant starts <code>:pending</code> and subscribes to nothing until the browser sends its anonymous UUID and <code>AudienceSlots</code> grants a place. A participant who is turned away sees a "This talk is full" panel, gets no reactions, and can't react. See [Plans and limits](/dev/explainer/plans-limits.html). Two PubSub topics get subscribed once a place is held: <code>reactions:#{slug}</code>, which this chapter is about, and <code>slides:#{slug}</code>, covered in [Slide tracking](/dev/explainer/slide-tracking.html). An unknown slug redirects home instead of erroring. And <code>session_id: socket.id</code> gets set once here, then used throughout as the rate limiter's bucket key.
 
 ## The tap to emoji flow
 
@@ -42,7 +42,7 @@ end
     <div class="stepper-step active">
       <div class="step-title">1. Tap</div>
       <div class="step-diagram">
-        <div class="node active">Attendee's phone</div>
+        <div class="node active">Participant's phone</div>
         <div class="arrow">→</div>
         <div class="node">TalkLive.handle_event</div>
       </div>
@@ -76,7 +76,7 @@ end
       <div class="step-desc"><code>Endpoint.broadcast!("reactions:#{slug}", "new_reaction", %{emoji: emoji})</code> goes out to every subscriber on the topic, regardless of whether it's a LiveView or a Channel process.</div>
     </div>
     <div class="stepper-step">
-      <div class="step-title">5. Back to the attendee</div>
+      <div class="step-title">5. Back to the participant</div>
       <div class="step-diagram">
         <div class="node dim">Broadcast</div>
         <div class="arrow">→</div>

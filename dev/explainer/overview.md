@@ -12,7 +12,7 @@ Speechwave lets a speaker's audience react to a talk in real time, with emojis t
 <div class="arch-diagram">
   <div class="arch-node">
     <span class="arch-node-emoji">📱</span>
-    <span class="arch-node-label">Attendee</span>
+    <span class="arch-node-label">Participant</span>
     <span class="arch-node-sub">Phone browser, /t/:slug</span>
   </div>
   <div class="arch-arrow">
@@ -35,7 +35,7 @@ Speechwave lets a speaker's audience react to a talk in real time, with emojis t
   </div>
 </div>
 
-The **attendee** opens a talk's URL on their phone and gets a plain web page powered by Phoenix LiveView. The **server** takes each tap, checks it against a rate limit, stores it if a session is recording, and broadcasts it to everyone listening. The **speaker** runs a Chrome extension on their laptop that listens for those broadcasts and draws the emoji on top of Google Slides.
+The **participant** opens a talk's URL on their phone and gets a plain web page powered by Phoenix LiveView. The **server** takes each tap, checks it against a rate limit, stores it if a session is recording, and broadcasts it to everyone listening. The **speaker** runs a Chrome extension on their laptop that listens for those broadcasts and draws the emoji on top of Google Slides.
 
 Two separate WebSocket connections carry that traffic, and it's worth knowing them apart early, because later chapters refer back to this table constantly.
 
@@ -48,7 +48,7 @@ Two separate WebSocket connections carry that traffic, and it's worth knowing th
       <td class="field">LiveView socket</td>
       <td class="type">/live</td>
       <td>Phoenix LiveView</td>
-      <td>The attendee's browser</td>
+      <td>The participant's browser</td>
     </tr>
     <tr>
       <td class="field">Channel socket</td>
