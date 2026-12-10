@@ -24,10 +24,10 @@ Speechwave never asks anyone for a password. There are two ways to sign in, and 
 
 <div class="code-block"><span class="label">Auth routes</span><pre>
 GET    /users/sign-in                UserLive.SignIn, :new
-GET    /users/sign-in-link/:token    UserSessionController, :sign_in_link
-DELETE /users/sign-out               UserSessionController, :delete
-GET    /auth/:provider               UserSessionController, :oauth_authorize
-GET    /auth/:provider/callback      UserSessionController, :oauth_callback
+GET    /users/sign-in-link/:token    BrowserSessionController, :sign_in_link
+DELETE /users/sign-out               BrowserSessionController, :delete
+GET    /auth/:provider               BrowserSessionController, :oauth_authorize
+GET    /auth/:provider/callback      BrowserSessionController, :oauth_callback
 </pre></div>
 
 ## The sign-in link flow
@@ -65,16 +65,16 @@ GET    /auth/:provider/callback      UserSessionController, :oauth_callback
         <div class="arrow">→</div>
         <div class="node active">/users/sign-in-link/:token</div>
       </div>
-      <div class="step-desc">UserSessionController consumes the token. It's single-use: the moment it's checked, it's deleted, so a link can't be replayed.</div>
+      <div class="step-desc">BrowserSessionController consumes the token. It's single-use: the moment it's checked, it's deleted, so a link can't be replayed.</div>
     </div>
     <div class="stepper-step">
-      <div class="step-title">4. Session starts</div>
+      <div class="step-title">4. Browser session starts</div>
       <div class="step-diagram">
         <div class="node dim">Token consumed</div>
         <div class="arrow">→</div>
         <div class="node active">/dashboard</div>
       </div>
-      <div class="step-desc">A session is created and the browser is redirected to the dashboard, signed in.</div>
+      <div class="step-desc">A browser session is created and the browser is redirected to the dashboard, signed in.</div>
     </div>
   </div>
   <div class="stepper-footer">
@@ -114,7 +114,7 @@ def list_talks(%Scope{user: user}) do
 end
 </pre></div>
 
-## Users and linked identities
+## Users and identities
 
 <table class="schema-table">
   <thead>
@@ -134,13 +134,13 @@ end
   <tbody>
     <tr><td class="field">provider</td><td class="type">string</td><td>google, microsoft, or github</td></tr>
     <tr><td class="field">uid</td><td class="type">string</td><td>The provider's account id</td></tr>
-    <tr><td class="field">user_id</td><td class="type">references</td><td>The linked account</td></tr>
+    <tr><td class="field">user_id</td><td class="type">references</td><td>The user this identity belongs to</td></tr>
   </tbody>
 </table>
 
 ### Deleting an account
 
-A user can delete their account from the Settings page after typing their email. The deletion removes the <code>users</code> row, which also removes every sign-in token and linked identity through the foreign keys, so all sessions and sign-ins stop working at once. Speechwave doesn't hold tokens at the sign-in providers, so there is nothing to revoke there. Live connections are ended explicitly: the Chrome extension channel gets a disconnect broadcast and every LiveView session is disconnected. Admins can't delete their own accounts from Settings.
+A user can delete their account from the Settings page after typing their email. The deletion removes the <code>users</code> row, which also removes every sign-in token and identity through the foreign keys, so all browser sessions and sign-ins stop working at once. Speechwave doesn't hold tokens at the identity providers, so there is nothing to revoke there. Live connections are ended explicitly: the Chrome extension channel gets a disconnect broadcast and every LiveView session is disconnected. Admins can't delete their own accounts from Settings.
 
 ## Chrome extension auth
 
@@ -153,7 +153,7 @@ The extension can't do sign-in links or OAuth, since it isn't a web page. Instea
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/accounts/scope.ex">lib/speechwave/accounts/scope.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/accounts/user_token.ex">lib/speechwave/accounts/user_token.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/accounts/user_identity.ex">lib/speechwave/accounts/user_identity.ex</a></li>
-  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/controllers/user_session_controller.ex">lib/speechwave_web/controllers/user_session_controller.ex</a></li>
+  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/controllers/browser_session_controller.ex">lib/speechwave_web/controllers/browser_session_controller.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/live/user_live/sign_in.ex">lib/speechwave_web/live/user_live/sign_in.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/user_auth.ex">lib/speechwave_web/user_auth.ex</a></li>
 </ul>

@@ -9,7 +9,7 @@ nav_order: 12
 
 The dashboard is where a speaker's day starts, before a single participant has opened a link. It's a different LiveView, and a different part of the workflow, than [Analytics](/dev/explainer/analytics.html): the dashboard is about setting a talk up, analytics is about reviewing it afterward.
 
-Reaching <code>/dashboard</code> requires a signed-in user, using the same sign in covered in [Authentication](/dev/explainer/authentication.html): a sign-in link or an OAuth provider, no separate password.
+Reaching <code>/dashboard</code> requires a signed-in user, using the same sign-in covered in [Authentication](/dev/explainer/authentication.html): a sign-in link or an identity provider, no separate password.
 
 ## Creating a talk
 
