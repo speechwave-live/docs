@@ -1,13 +1,13 @@
 ---
-title: Talk sessions
+title: Sessions
 parent: Codebase explainer
 grand_parent: For developers
 nav_order: 5
 ---
 
-# Talk sessions
+# Sessions
 
-A talk session is a recording window: the speaker starts one before presenting and stops it afterward. It's a longer-lived concept than a single emoji tap, with its own lifecycle, so it earns its own chapter rather than folding into [Emoji journey](/dev/explainer/emoji-journey.html).
+A session is a recording window: the speaker starts one before presenting and stops it afterward. It's a longer-lived concept than a single emoji tap, with its own lifecycle, so it earns its own chapter rather than folding into [Emoji journey](/dev/explainer/emoji-journey.html).
 
 Reactions tapped while a session is active get persisted with a slide number, ready for [Analytics](/dev/explainer/analytics.html) later. Reactions tapped with no active session still broadcast live on the spot, they just don't get saved.
 

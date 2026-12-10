@@ -97,7 +97,7 @@
 │   ├── talks.ex                   ← Context: functions for talk operations
 │   ├── talks/
 │   │   ├── talk.ex                ← Schema + struct: data shape for talks
-│   │   └── talk_session.ex        ← Schema + struct: live sessions
+│   │   └── session.ex             ← Schema + struct: live sessions
 │   │
 │   ├── reactions.ex               ← Context: functions for reactions
 │   └── reactions/
@@ -143,7 +143,7 @@
     field :title, :string
     field :slug, :string
 
-    has_many :talk_sessions, Speechwave.Talks.TalkSession
+    has_many :talk_sessions, Speechwave.Talks.Session
     belongs_to :user, Speechwave.Accounts.User
 
     timestamps(type: :utc_datetime)
@@ -384,7 +384,7 @@ end</code></pre>
   <li><code>lib/speechwave/accounts.ex</code> (the context)</li>
 </ul>
 
-<p>For each public function in <code>accounts.ex</code>, trace which schema it touches and how. Notice that the context <em>never</em> reaches into another context's schemas. <code>Accounts</code> works with <code>User</code>, <code>UserToken</code>, <code>UserIdentity</code>; <code>Talks</code> works with <code>Talk</code> and <code>TalkSession</code>. Each context owns its domain.</p>
+<p>For each public function in <code>accounts.ex</code>, trace which schema it touches and how. Notice that the context <em>never</em> reaches into another context's schemas. <code>Accounts</code> works with <code>User</code>, <code>UserToken</code>, <code>UserIdentity</code>; <code>Talks</code> works with <code>Talk</code> and <code>Session</code>. Each context owns its domain.</p>
 
 <div class="nav">
   <strong>Previous:</strong> <a href="0002-pipe-operator.html">The Pipe Operator</a> · <strong>Reference:</strong> <a href="../reference/glossary.html">Glossary</a><br>

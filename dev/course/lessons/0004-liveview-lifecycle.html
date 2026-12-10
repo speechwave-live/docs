@@ -208,7 +208,7 @@ end</code></pre>
 <ol>
   <li>Pattern match: only fires for <code>"react"</code> events, extracts the emoji</li>
   <li>Rate-limit check using the socket's session ID</li>
-  <li>If there's an active talk session, save the reaction to the database</li>
+  <li>If there's an active session, save the reaction to the database</li>
   <li>Broadcast the reaction to all subscribed clients via PubSub</li>
   <li>Return <code>{:noreply, socket}</code>: no assigns changed on <em>this</em> client's socket</li>
 </ol>

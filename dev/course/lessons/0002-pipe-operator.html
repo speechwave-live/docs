@@ -272,9 +272,9 @@ end</code></pre>
 <p>The real power emerges when you combine pattern matching with pipes. Here's a pattern you'll see throughout your codebase:</p>
 
 <p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/talks.ex#L78-L81">lib/speechwave/talks.ex:78-81</a></p>
-<pre><code>def stop_session(%TalkSession{} = session) do
+<pre><code>def stop_session(%Session{} = session) do
   session
-  |> TalkSession.changeset(%{ended_at: DateTime.utc_now() |> DateTime.truncate(:second)})
+  |> Session.changeset(%{ended_at: DateTime.utc_now() |> DateTime.truncate(:second)})
   |> Repo.update()
 end</code></pre>
 

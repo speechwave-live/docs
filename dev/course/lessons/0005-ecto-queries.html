@@ -161,7 +161,7 @@ where: t.user_id == t.some_other_column
 
 <p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/talks.ex#L95-L103">lib/speechwave/talks.ex:95-103</a></p>
 <pre><code>def list_sessions(talk_id) do
-  from(s in TalkSession,
+  from(s in Session,
     where: s.talk_id == ^talk_id,
     left_join: r in assoc(s, :reactions),
     group_by: s.id,
@@ -175,7 +175,7 @@ end</code></pre>
 
 <table>
 <tr><th>Clause</th><th>SQL equivalent</th><th>Purpose</th></tr>
-<tr><td><code>from s in TalkSession</code></td><td><code>FROM talk_sessions s</code></td><td>Source table, bound to <code>s</code></td></tr>
+<tr><td><code>from s in Session</code></td><td><code>FROM talk_sessions s</code></td><td>Source table, bound to <code>s</code></td></tr>
 <tr><td><code>where: s.talk_id == ^talk_id</code></td><td><code>WHERE s.talk_id = ?</code></td><td>Filter to this talk</td></tr>
 <tr><td><code>left_join: r in assoc(s, :reactions)</code></td><td><code>LEFT JOIN reactions r ON ...</code></td><td>Join reactions (left join keeps sessions with zero reactions)</td></tr>
 <tr><td><code>group_by: s.id</code></td><td><code>GROUP BY s.id</code></td><td>One row per session</td></tr>
@@ -185,7 +185,7 @@ end</code></pre>
 
 <div class="ruby">
 <strong>Rails:</strong>
-<pre><code>TalkSession
+<pre><code>Session
   .where(talk_id: talk_id)
   .left_joins(:reactions)
   .group(:id)

@@ -42,7 +42,7 @@ A recording window within a talk. A speaker can run the same talk multiple times
   </tbody>
 </table>
 
-See [Talk sessions](/dev/explainer/talk-sessions.html) for how sessions get started and stopped.
+See [Sessions](/dev/explainer/talk-sessions.html) for how sessions get started and stopped.
 
 ## reactions
 
@@ -80,7 +80,7 @@ The id of the deleted user is also written to a small separate SQLite file, <cod
 
 <ul>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/talks/talk.ex">lib/speechwave/talks/talk.ex</a></li>
-  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/talks/talk_session.ex">lib/speechwave/talks/talk_session.ex</a></li>
+  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/talks/session.ex">lib/speechwave/talks/session.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/reactions/reaction.ex">lib/speechwave/reactions/reaction.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/deletion_log.ex">lib/speechwave/deletion_log.ex</a></li>
 </ul>

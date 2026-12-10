@@ -64,7 +64,7 @@ end
         <div class="arrow">→</div>
         <div class="node active">Reactions.create_reaction</div>
       </div>
-      <div class="step-desc">If a talk session is currently recording, the reaction is stored with its slide number. If not, the tap still gets broadcast live, it just isn't saved for analytics later.</div>
+      <div class="step-desc">If a session is currently recording, the reaction is stored with its slide number. If not, the tap still gets broadcast live, it just isn't saved for analytics later.</div>
     </div>
     <div class="stepper-step">
       <div class="step-title">4. Broadcast</div>

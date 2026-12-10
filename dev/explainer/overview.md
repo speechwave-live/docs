@@ -68,7 +68,7 @@ Here's the shape of the codebase, trimmed to the parts these chapters actually w
 <div class="code-block"><span class="label">Project structure</span><pre>
 lib/speechwave/                     core domain logic, no web concerns
   application.ex                    supervision tree, see Supervision tree
-  talks.ex                          talks and talk sessions
+  talks.ex                          talks and sessions
   reactions.ex                      emoji reactions and slide aggregation
   accounts.ex                       users, tokens, identities
   plans.ex                          plans and their limits

@@ -51,7 +51,7 @@ The first time a visitor is turned away during a session, <code>TalkLive</code> 
 
 The **extension guardrail** is separate and has nothing to do with audience size. <code>ReactionChannel.join/3</code> counts the user's live extension connections in Presence under <code>speakers:&lt;user id&gt;</code> and rejects a fourth with <code>capacity_reached</code>. It exists to discourage sharing one account widely, so it is the same for every plan. See [WebSockets](/dev/explainer/websockets.html) for the full join check chain.
 
-The **monthly session limit** is checked when the extension sends a <code>start_session</code> message (see [Talk sessions](/dev/explainer/talk-sessions.html)). A session only counts toward that monthly total once it's run long enough to be considered "full", short recordings don't count against it.
+The **monthly session limit** is checked when the extension sends a <code>start_session</code> message (see [Sessions](/dev/explainer/talk-sessions.html)). A session only counts toward that monthly total once it's run long enough to be considered "full", short recordings don't count against it.
 
 <div class="callout">
   <div class="callout-label">Where the check fires</div>

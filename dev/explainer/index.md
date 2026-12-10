@@ -14,7 +14,7 @@ A guided tour through how Speechwave is built, chapter by chapter. Each chapter 
 2. [Data model](/dev/explainer/data-model.html)
 3. [Authentication](/dev/explainer/authentication.html)
 4. [Emoji journey](/dev/explainer/emoji-journey.html)
-5. [Talk sessions](/dev/explainer/talk-sessions.html)
+5. [Sessions](/dev/explainer/talk-sessions.html)
 6. [Slide tracking](/dev/explainer/slide-tracking.html)
 7. [WebSockets](/dev/explainer/websockets.html)
 8. [Plans and limits](/dev/explainer/plans-limits.html)

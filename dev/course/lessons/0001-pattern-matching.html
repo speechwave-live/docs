@@ -114,20 +114,20 @@ end</code></pre>
 
 <p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/talks.ex#L74-L82">lib/speechwave/talks.ex:74-82</a></p>
 <pre><code># Clause 1: session already ended (ended_at is not nil)
-def stop_session(%TalkSession{ended_at: ended_at} = session) when not is_nil(ended_at) do
+def stop_session(%Session{ended_at: ended_at} = session) when not is_nil(ended_at) do
   {:ok, session}
 end
 
 # Clause 2: session still active (catches everything else)
-def stop_session(%TalkSession{} = session) do
+def stop_session(%Session{} = session) do
   session
-  |> TalkSession.changeset(%{ended_at: DateTime.utc_now() |> DateTime.truncate(:second)})
+  |> Session.changeset(%{ended_at: DateTime.utc_now() |> DateTime.truncate(:second)})
   |> Repo.update()
 end</code></pre>
 
 <p>Let's unpack what's happening in that first clause:</p>
 <ul>
-  <li><code>%TalkSession{ended_at: ended_at}</code>: match only if the argument is a <code>TalkSession</code> struct, and bind its <code>ended_at</code> field to the variable <code>ended_at</code></li>
+  <li><code>%Session{ended_at: ended_at}</code>: match only if the argument is a <code>Session</code> struct, and bind its <code>ended_at</code> field to the variable <code>ended_at</code></li>
   <li><code>= session</code>: <em>also</em> bind the entire struct to <code>session</code> (so you can return it)</li>
   <li><code>when not is_nil(ended_at)</code>: a guard clause that only matches if <code>ended_at</code> has a value</li>
 </ul>
@@ -264,14 +264,14 @@ end</code></pre>
 <div class="quiz" id="q3">
   <h3>Question 3</h3>
   <p>Given this function head:</p>
-  <pre><code>def stop_session(%TalkSession{ended_at: ended_at} = session) when not is_nil(ended_at)</code></pre>
+  <pre><code>def stop_session(%Session{ended_at: ended_at} = session) when not is_nil(ended_at)</code></pre>
   <p>What kind of argument will this clause match?</p>
   <label><input type="radio" name="q3" value="a" onclick="checkAnswer('q3','d')"> Any map containing an <code>ended_at</code> key that is not nil</label>
-  <label><input type="radio" name="q3" value="b" onclick="checkAnswer('q3','d')"> Any TalkSession struct, regardless of ended_at value</label>
-  <label><input type="radio" name="q3" value="c" onclick="checkAnswer('q3','d')"> A TalkSession struct only when ended_at is exactly nil</label>
-  <label><input type="radio" name="q3" value="d" onclick="checkAnswer('q3','d')"> A TalkSession struct only when ended_at has a non-nil value</label>
-  <div class="feedback correct" id="q3-correct">Correct. Three things must be true: (1) the argument must be a <code>%TalkSession{}</code> struct, (2) its <code>ended_at</code> field is extracted and bound, (3) the guard <code>when not is_nil(ended_at)</code> further restricts to non-nil values. Plain maps won't match because the struct tag <code>%TalkSession{}</code> requires that specific struct type.</div>
-  <div class="feedback wrong" id="q3-wrong">Close, but check the guard clause. The <code>%TalkSession{}</code> restricts to that struct type (not any map), and <code>when not is_nil(ended_at)</code> restricts to non-nil values. Try again.</div>
+  <label><input type="radio" name="q3" value="b" onclick="checkAnswer('q3','d')"> Any Session struct, regardless of ended_at value</label>
+  <label><input type="radio" name="q3" value="c" onclick="checkAnswer('q3','d')"> A Session struct only when ended_at is exactly nil</label>
+  <label><input type="radio" name="q3" value="d" onclick="checkAnswer('q3','d')"> A Session struct only when ended_at has a non-nil value</label>
+  <div class="feedback correct" id="q3-correct">Correct. Three things must be true: (1) the argument must be a <code>%Session{}</code> struct, (2) its <code>ended_at</code> field is extracted and bound, (3) the guard <code>when not is_nil(ended_at)</code> further restricts to non-nil values. Plain maps won't match because the struct tag <code>%Session{}</code> requires that specific struct type.</div>
+  <div class="feedback wrong" id="q3-wrong">Close, but check the guard clause. The <code>%Session{}</code> restricts to that struct type (not any map), and <code>when not is_nil(ended_at)</code> restricts to non-nil values. Try again.</div>
 </div>
 
 <div class="quiz" id="q4">
