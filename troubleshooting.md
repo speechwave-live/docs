@@ -63,12 +63,11 @@ A few different messages can show up here, each with its own fix:
 - **"Invalid API key"**: copy your key fresh from [Account
   Settings](dashboard.html#finding-your-api-key) and re-paste it into the popup;
   it may be out of date.
-- **"Too many Speechwave connections on this account"**: Speechwave allows up
-  to three extension connections per account at once, across all of your talks.
-  Close the extension in any browser or device you aren't using, then connect
-  again. Older versions of the extension show this as **"Talk is at capacity"**,
-  but it doesn't mean your audience is full. Your audience's limit is separate
-  (see below).
+- **"Too many Speechwave connections on this account"**: your account has
+  reached its connection limit. Speechwave allows up to three extension
+  connections per account at once, across all of your talks. Close the extension
+  in any browser or device you aren't using, then connect again. This has
+  nothing to do with your audience, whose limit is separate (see below).
 
 ## Why does someone in my audience see "This talk has reached its participant limit"?
 

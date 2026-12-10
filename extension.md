@@ -80,11 +80,9 @@ running](/assets/images/screenshot-extension-popup-connected.png){: width="280"
 ## Common errors
 
 If the popup shows **"Too many Speechwave connections on this account,"** your
-account has reached its connection limit: the most extension connections it can
-have open at once, across all of your talks. Close the extension in any browser
-or device you aren't using, then connect again. Older versions of the extension
-show this as **"Talk is at capacity,"** but it has nothing to do with your
-audience. See [troubleshooting](troubleshooting.html).
+account has reached its connection limit. See
+[troubleshooting](troubleshooting.html#why-wont-the-extension-connect) for the
+fix.
 
 If you see **"Invalid API key or you don't own this talk,"** re-copy your key
 from Account Settings and use **Change API key** to update it in the popup. See
