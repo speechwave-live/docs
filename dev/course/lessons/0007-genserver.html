@@ -235,7 +235,7 @@ end</code></pre>
     {DNSCluster, query: Application.get_env(:speechwave, :dns_cluster_query) || :ignore},
     {Phoenix.PubSub, name: Speechwave.PubSub},
     Speechwave.ReactionCooldown,      # ← started here
-    Speechwave.AuthThrottle,          # ← started here
+    Speechwave.SignInLinkCooldown,    # ← started here
     SpeechwaveWeb.Endpoint,
     SpeechwaveWeb.Presence
   ] ++ backup_children()
@@ -251,11 +251,11 @@ Supervisor.start_link(children, opts)</code></pre>
 <strong>Ruby parallel:</strong> There's no direct equivalent. The closest is a process manager like systemd or foreman restarting a crashed worker. But Elixir supervisors are inside the application, react in milliseconds, and are the standard way to manage any stateful component. "Let it crash and restart clean" is the core philosophy. Instead of defensive error handling everywhere, you let processes fail and rely on supervision to recover.
 </div>
 
-<h2>AuthThrottle: a richer example</h2>
+<h2>SignInLinkCooldown: a richer example</h2>
 
-<p>AuthThrottle follows the same ETS-backed pattern as ReactionCooldown but with more complex logic: escalating cooldowns for IP throttling.</p>
+<p>SignInLinkCooldown follows the same ETS-backed pattern as ReactionCooldown but with more complex logic: the sign-in link cooldown for an IP address doubles each time it retries too early.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/auth_throttle.ex#L68-L88">lib/speechwave/auth_throttle.ex:68-88</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/sign_in_link_cooldown.ex#L78-L98">lib/speechwave/sign_in_link_cooldown.ex:78-98</a></p>
 <pre><code>def allow_ip?(ip) when is_binary(ip) do
   now = System.monotonic_time(:millisecond)
 
@@ -263,6 +263,13 @@ Supervisor.start_link(children, opts)</code></pre>
     [{^ip, last_at, cooldown_ms, violation_count}] when now - last_at < cooldown_ms ->
       {new_cooldown_ms, new_violation_count} = bump_cooldown(cooldown_ms, violation_count)
       :ets.insert(@ip_table, {ip, now, new_cooldown_ms, new_violation_count})
+
+      Logger.warning("sign_in_link_cooldown: ip cooldown",
+        ip: ip,
+        cooldown_ms: new_cooldown_ms,
+        violation_count: new_violation_count
+      )
+
       false
 
     _ ->
@@ -279,7 +286,7 @@ end</code></pre>
   <li><strong>Module attributes</strong>: <code>@ip_base_cooldown_ms</code>, <code>@ip_max_cooldown_ms</code> for configuration</li>
 </ul>
 
-<p>The test file for AuthThrottle (at <code>test/speechwave/auth_throttle_test.exs</code>) is worth reading. It manipulates ETS timestamps directly to simulate time passing, which is a clean testing pattern for time-dependent behavior.</p>
+<p>The test file for SignInLinkCooldown (at <code>test/speechwave/sign_in_link_cooldown_test.exs</code>) is worth reading. It manipulates ETS timestamps directly to simulate time passing, which is a clean testing pattern for time-dependent behavior.</p>
 
 <h2>When to use a GenServer</h2>
 
@@ -345,7 +352,7 @@ end</code></pre>
 
 <h2>Your next step</h2>
 
-<p>Read <code>lib/speechwave/auth_throttle.ex</code> from top to bottom. It uses every pattern from this lesson plus concepts from earlier lessons (pattern matching with guards on ETS tuples, module attributes for configuration, multi-clause <code>case</code>). Then look at its test file. It demonstrates a clean technique for testing time-dependent code by backdating ETS entries.</p>
+<p>Read <code>lib/speechwave/sign_in_link_cooldown.ex</code> from top to bottom. It uses every pattern from this lesson plus concepts from earlier lessons (pattern matching with guards on ETS tuples, module attributes for configuration, multi-clause <code>case</code>). Then look at its test file. It demonstrates a clean technique for testing time-dependent code by backdating ETS entries.</p>
 
 <p>If you want to experiment, try this in IEx:</p>
 
@@ -353,9 +360,9 @@ end</code></pre>
 # Check the ETS table directly
 :ets.tab2list(:reaction_cooldown)
 
-# See what's in the auth throttle tables
-:ets.tab2list(:auth_throttle_email)
-:ets.tab2list(:auth_throttle_ip)</code></pre>
+# See what's in the sign-in link cooldown tables
+:ets.tab2list(:sign_in_link_cooldown_email)
+:ets.tab2list(:sign_in_link_cooldown_ip)</code></pre>
 
 <div class="nav">
   <strong>Previous:</strong> <a href="0006-testing-with-exunit.html">Testing with ExUnit</a> · <strong>Reference:</strong> <a href="../reference/glossary.html">Glossary</a><br>

@@ -5,12 +5,13 @@ nav_order: 5
 
 # Troubleshooting & FAQ
 
-## Why am I not getting a new magic link when I request one?
+## Why am I not getting a new sign-in link when I request one?
 
-Speechwave rate-limits magic-link requests, both by email address and by the
-IP address they come from, to stop the sign-in form from being hammered by
-scripts. The confirmation screen looks the same either way, so a throttled
-request looks identical to one that actually sent an email.
+Speechwave applies a sign-in link cooldown to requests, both by email address
+and by the IP address they come from, to stop the sign-in form from being
+hammered by scripts. The confirmation screen looks the same either way, so a
+request made during the sign-in link cooldown looks identical to one that
+actually sent an email.
 
 - **By email**: each address can get one new link every 60 seconds.
   Requesting again sooner just doesn't send anything.
@@ -19,9 +20,9 @@ request looks identical to one that actually sent an email.
   drops back to 30 seconds as soon as a request goes through.
 
 If you've requested a few links in quick succession, wait a minute or two,
-then try once more. Magic links expire after 15 minutes, so if you're
-troubleshooting an old one, requesting a fresh link after the cooldown
-clears is the right move.
+then try once more. Sign-in links expire after 15 minutes, so if you're
+troubleshooting an old one, requesting a fresh link after the sign-in
+link cooldown clears is the right move.
 
 ## Why aren't emojis appearing on Google Slides?
 

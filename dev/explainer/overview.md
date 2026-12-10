@@ -73,7 +73,7 @@ lib/speechwave/                     core domain logic, no web concerns
   accounts.ex                       users, tokens, identities
   plans.ex                          plans and their limits
   reaction_cooldown.ex              per-connection reaction cooldown
-  auth_throttle.ex                  magic-link send throttling
+  sign_in_link_cooldown.ex          sign-in link cooldown
   db_backup.ex                      scheduled snapshot uploads
 
 lib/speechwave_web/

@@ -17,11 +17,12 @@ Speechwave.Application (supervisor)
 ├── Phoenix.PubSub                (name: Speechwave.PubSub)
 ├── Speechwave.ReactionCooldown   (GenServer + ETS)
 ├── Speechwave.ParticipantPlaces  (participant places per talk)
-├── Speechwave.AuthThrottle       (magic-link send throttling)
-├── Speechwave.DataExportThrottle (one data download per 5 minutes)
-├── Speechwave.Talks.SessionReaper          (closes abandoned sessions)
-├── Speechwave.Accounts.SuspiciousUserReaper (deletes unconfirmed accounts)
+├── Speechwave.SignInLinkCooldown (sign-in link cooldown)
+├── Speechwave.DataExportCooldown (data export cooldown)
+├── Speechwave.Talks.SessionReaper          (ends expired sessions)
+├── Speechwave.Accounts.SuspiciousUserReaper (deletes suspicious users)
 ├── SpeechwaveWeb.Endpoint        (HTTP + both WebSocket endpoints)
+├── Speechwave.ReactionBatcher    (batches reactions to participant pages)
 ├── SpeechwaveWeb.Presence        (extension connection tracking)
 └── Speechwave.DbBackup           (only in production, once storage is configured)
 </pre></div>
@@ -68,7 +69,7 @@ The strategy is <code>:one_for_one</code>: if one child crashes, only that child
   </tbody>
 </table>
 
-The crash behavior of <code>AuthThrottle</code>, <code>DataExportThrottle</code>, and the two reapers isn't covered here, since it hasn't been specifically verified against the rest of this table.
+The crash behavior of <code>SignInLinkCooldown</code>, <code>DataExportCooldown</code>, <code>SessionReaper</code>, <code>SuspiciousUserReaper</code>, and <code>ReactionBatcher</code> isn't covered here, since it hasn't been specifically verified against the rest of this table.
 
 ## Where the code lives
 
@@ -76,7 +77,11 @@ The crash behavior of <code>AuthThrottle</code>, <code>DataExportThrottle</code>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/application.ex">lib/speechwave/application.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/reaction_cooldown.ex">lib/speechwave/reaction_cooldown.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/participant_places.ex">lib/speechwave/participant_places.ex</a></li>
-  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/auth_throttle.ex">lib/speechwave/auth_throttle.ex</a></li>
+  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/sign_in_link_cooldown.ex">lib/speechwave/sign_in_link_cooldown.ex</a></li>
+  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/data_export_cooldown.ex">lib/speechwave/data_export_cooldown.ex</a></li>
+  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/talks/session_reaper.ex">lib/speechwave/talks/session_reaper.ex</a></li>
+  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/accounts/suspicious_user_reaper.ex">lib/speechwave/accounts/suspicious_user_reaper.ex</a></li>
+  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/reaction_batcher.ex">lib/speechwave/reaction_batcher.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/presence.ex">lib/speechwave_web/presence.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/db_backup.ex">lib/speechwave/db_backup.ex</a></li>
 </ul>

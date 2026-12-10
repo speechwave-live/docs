@@ -236,9 +236,9 @@ Process.whereis(Speechwave.ReactionCooldown)
 # Look at the reaction cooldown's ETS table
 :ets.tab2list(:reaction_cooldown)
 
-# See the auth throttle state
-:ets.tab2list(:auth_throttle_email)
-:ets.tab2list(:auth_throttle_ip)
+# See the sign-in link cooldown state
+:ets.tab2list(:sign_in_link_cooldown_email)
+:ets.tab2list(:sign_in_link_cooldown_ip)
 
 # Get the GenServer's internal state
 :sys.get_state(Speechwave.ReactionCooldown)</code></pre>

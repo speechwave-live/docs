@@ -61,14 +61,39 @@
   <td>Before Endpoint: must be ready when LiveViews start handling reactions.</td>
 </tr>
 <tr>
-  <td><code>Speechwave.AuthThrottle</code></td>
-  <td>GenServer owning ETS tables for sign-in link email and IP-based sign-in throttling (escalating on repeated attempts).</td>
-  <td>Before Endpoint: must be ready when sign-in requests arrive.</td>
+  <td><code>Speechwave.ParticipantPlaces</code></td>
+  <td>GenServer counting the places participants hold in each talk, so a talk at its participant limit turns the next person away.</td>
+  <td>Before Endpoint: must be ready when participant pages connect.</td>
+</tr>
+<tr>
+  <td><code>Speechwave.SignInLinkCooldown</code></td>
+  <td>GenServer owning the ETS tables that enforce the sign-in link cooldown, per email address and per IP (the IP wait doubles on each early retry).</td>
+  <td>Before Endpoint: must be ready when sign-in link requests arrive.</td>
+</tr>
+<tr>
+  <td><code>Speechwave.DataExportCooldown</code></td>
+  <td>GenServer owning the ETS table that enforces the data export cooldown: one data export per user every five minutes.</td>
+  <td>Before Endpoint: must be ready when data export requests arrive.</td>
+</tr>
+<tr>
+  <td><code>Speechwave.Talks.SessionReaper</code></td>
+  <td>Sweeps every 15 minutes and ends expired sessions: ones the speaker didn't stop within 4 hours of starting.</td>
+  <td>After Repo: each sweep updates sessions in the database.</td>
+</tr>
+<tr>
+  <td><code>Speechwave.Accounts.SuspiciousUserReaper</code></td>
+  <td>Deletes suspicious users once their accounts are 15 days old. Sweeps a minute after boot, then every 24 hours.</td>
+  <td>After Repo: each sweep deletes users from the database.</td>
 </tr>
 <tr>
   <td><code>SpeechwaveWeb.Endpoint</code></td>
   <td>The HTTP server (Bandit). Listens for connections, handles WebSocket upgrades for LiveView.</td>
   <td>Near the end: only accepts traffic when everything above is ready.</td>
+</tr>
+<tr>
+  <td><code>Speechwave.ReactionBatcher</code></td>
+  <td>GenServer collecting reactions and broadcasting them to participant pages in batches, one message per talk every 250 ms.</td>
+  <td>After Endpoint: it broadcasts through the Endpoint's configuration, and supervisors stop children in reverse order, so it stops first.</td>
 </tr>
 <tr>
   <td><code>SpeechwaveWeb.Presence</code></td>
