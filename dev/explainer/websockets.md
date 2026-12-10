@@ -67,7 +67,7 @@ Four checks run in order, and each one has a specific failure reason:
 
 A successful join also subscribes the channel to a per-user disconnect topic. If the owner logs out or regenerates their API key somewhere else, that topic gets a broadcast and the channel force-disconnects, pushing the extension to reconnect with a fresh key.
 
-<code>join_payload/1</code> sends back the speaker's overlay size and fireworks settings, plus a batch of tuning constants the extension uses to size and animate the overlay. See [Chrome extension](/dev/explainer/chrome-extension.html#remote-config-overlay-size-and-fireworks) for what happens to that payload after it lands.
+<code>join_payload/1</code> sends back the speaker's extension settings (reaction overlay size and fireworks), plus the extension tuning values that control how the reaction overlay is sized and animated. See [Chrome extension](/dev/explainer/chrome-extension.html#remote-config-reaction-overlay-size-and-fireworks) for what happens to that payload after it lands.
 
 <code>check_origin: false</code> is set specifically on this socket so a <code>chrome-extension://</code> origin isn't rejected, something the LiveView socket doesn't need since browsers hit it directly.
 

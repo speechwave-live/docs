@@ -40,22 +40,22 @@ need to leave and connect to a different talk.
 
 ## Present
 
-Open your Google Slides presentation. Reactions show up as a floating overlay
+Open your Google Slides presentation. Reactions float up in the reaction overlay,
 in the bottom-right corner of the slide, whether you're presenting directly
 from the editor, in a windowed Present view, or full-screen.
 
 **Important:** after installing or updating the extension, refresh any Google
 Slides tabs you already had open before you connect. Chrome doesn't load the
-update into tabs that were already open, so the overlay won't appear until you
-reload them.
+update into tabs that were already open, so the reaction overlay won't appear
+until you reload them.
 
 ![A Google Slides presentation with a floating cluster of emoji reactions in
 the bottom-right corner](/assets/images/screenshot-slides-overlay.png){:
 width="700" }
 
-Overlay size and fireworks aren't set here in the popup. They live on your
-[Account Settings](dashboard.html#presentation-overlay-settings) page, and any
-change there takes effect the next time you connect.
+Reaction overlay size and fireworks aren't set here in the popup. They're
+[extension settings](dashboard.html#extension-settings) on your Account Settings
+page, and any change there takes effect the next time you connect.
 
 ## Sessions from the extension
 
@@ -69,7 +69,7 @@ analytics afterward.
 
 **Note:** slide-number tracking, and the slide breakdown in session analytics
 afterward, require clicking **Present** in Google Slides. If you present
-directly from the editor without clicking Present, the emoji overlay still
+directly from the editor without clicking Present, the reaction overlay still
 works, but the slide indicator stays on its placeholder and reactions aren't
 attributed to a slide.
 

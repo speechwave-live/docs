@@ -51,22 +51,23 @@ reconnect. See [troubleshooting](troubleshooting.html) if you have any issues.
 ![Speechwave Account Settings page showing the Browser Extension API Key
 field](/assets/images/screenshot-account-settings-api-key.png){: width="700" }
 
-## Presentation overlay settings
+## Extension settings
 
-Also on the Account Settings page, under **Presentation overlay**, you control
-how big the emoji overlay is on your slides and whether fireworks bursts are
-enabled. This used to be a checkbox tucked in the extension's popup. It's
-easier to find here, and it applies the next time the extension connects, no
-update required.
+Also on the Account Settings page, under **Extension settings**, you control
+how big the reaction overlay is on your slides and whether fireworks play.
+This used to be a checkbox tucked in the extension's popup. It's easier to find
+here, and it applies the next time the extension connects, no update required.
 
-Check **Customize overlay size** to reveal a slider sized as a percentage of
-the slide (100% covers it edge to edge). Leave it unchecked and Speechwave
-uses its recommended size instead, which is handy if that recommendation ever
-changes. Toggle **Fireworks animations** on or off right below it.
+Check **Customize reaction overlay size** to reveal the **Reaction overlay
+size** slider, set as a percentage of the slide (100% covers it edge to edge).
+Leave it unchecked and Speechwave uses its recommended size instead, which is
+handy if that recommendation ever changes. Toggle **Fireworks** on or off right
+below it.
 
-![Speechwave Account Settings page showing the Presentation overlay section,
-with Customize overlay size checked, the overlay size slider, and Fireworks
-animations](/assets/images/screenshot-account-settings-presentation-overlay.png){:
+![Speechwave Account Settings page showing the Extension settings section,
+with Customize reaction overlay size checked, the Reaction overlay size slider,
+and the Fireworks
+checkbox](/assets/images/screenshot-account-settings-extension-settings.png){:
 width="700" }
 
 ## Delete your account

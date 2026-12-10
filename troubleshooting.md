@@ -35,8 +35,8 @@ you reload the tab. Reconnecting in the popup isn't enough on its own.
 
 - Make sure the Google Slides tab you're presenting from was opened, or
   refreshed, after the extension was installed. See above if it wasn't.
-- In full-screen presentation mode, the overlay follows you automatically. No
-  extra setup needed there.
+- In full-screen presentation mode, the reaction overlay follows you
+  automatically. No extra setup needed there.
 
 ## Why am I seeing "Invalid API key" after regenerating my key?
 

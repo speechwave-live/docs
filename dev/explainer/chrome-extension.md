@@ -38,7 +38,7 @@ The Chrome extension is what turns a broadcast reaction into an emoji floating a
   <div class="arch-arrow"><span class="arch-arrow-line">→</span></div>
   <div class="arch-node">
     <span class="arch-node-emoji">🎉</span>
-    <span class="arch-node-label">Overlay on slide</span>
+    <span class="arch-node-label">Reaction overlay on slide</span>
   </div>
 </div>
 
@@ -49,7 +49,7 @@ The Chrome extension is what turns a broadcast reaction into an emoji floating a
   </div>
   <div class="info-card">
     <div class="info-card-label">Content script</div>
-    <p><code>content.js</code>, injected into Google Slides pages. Renders the emoji overlay, sized and animated per the remote config described below, and polls the current slide (see <a href="/dev/explainer/slide-tracking.html">Slide tracking</a>). It owns no socket connection of its own.</p>
+    <p><code>content.js</code>, injected into Google Slides pages. Renders the reaction overlay, sized and animated per the remote config described below, and polls the current slide (see <a href="/dev/explainer/slide-tracking.html">Slide tracking</a>). It owns no socket connection of its own.</p>
   </div>
 </div>
 
@@ -64,7 +64,7 @@ The Chrome extension is what turns a broadcast reaction into an emoji floating a
 
 Because Chrome can kill and restart a Manifest V3 service worker independently of any open tab, the background worker has explicit reconnect and rejoin logic, and it guards against acting on a stale socket left over from before a restart.
 
-## Fireworks animation
+## Fireworks
 
 When enough reactions of the same emoji land in a short window, the content script triggers a fireworks burst instead of just the usual float animation.
 
@@ -73,15 +73,15 @@ When enough reactions of the same emoji land in a short window, the content scri
   <div class="collapsible-body">
     <p>Fireworks fire when an emoji's in-flight count crosses a minimum threshold <em>and</em> that emoji makes up a large enough share of everything currently animating. Requiring both conditions means a single emoji spamming the screen triggers fireworks, but a big mixed burst of many different emojis doesn't, since no single emoji dominates it.</p>
     <p>A global fireworks cooldown keeps it to one burst at a time, and in-flight counts are tracked by incrementing on spawn and decrementing when the animation ends, so the count naturally settles as animations finish. The trigger logic is extracted into a pure function in <code>lib/fireworks.js</code>, dual-exported for both Jest and the browser, the same pattern used by the extension's adapter modules.</p>
-    <p>The burst itself renders sixteen particles using the Web Animations API rather than CSS keyframes, because each particle needs its own computed target position, something plain CSS keyframes can't parameterize per element. A safety timeout resets the "fireworks active" flag a couple of seconds later, in case an animation-end event doesn't fire, for example if the overlay gets re-parented mid-transition.</p>
+    <p>The burst itself renders sixteen particles using the Web Animations API rather than CSS keyframes, because each particle needs its own computed target position, something plain CSS keyframes can't parameterize per element. A safety timeout resets the "fireworks active" flag a couple of seconds later, in case an animation-end event doesn't fire, for example if the reaction overlay gets re-parented mid-transition.</p>
   </div>
 </div>
 
-The speaker turns fireworks on or off from the account Settings page on speechwave.live, not from the popup. See the next section for how that setting, and the overlay's size, actually gets to the extension.
+The speaker turns fireworks on or off from the account Settings page on speechwave.live, not from the popup. See the next section for how that setting, and the reaction overlay size, actually gets to the extension.
 
-## Remote config: overlay size and fireworks
+## Remote config: reaction overlay size and fireworks
 
-Two things a speaker controls, overlay size and whether fireworks are enabled, live on the account Settings page instead of anywhere in the extension. The backend also ships a batch of animation tuning constants alongside them, font size ratios, firework spread distance, and so on, that used to be hardcoded in <code>content.js</code>. Bundling all of it into the channel join reply means the team can retune how the overlay looks with a backend deploy. No new Chrome Web Store submission needed.
+A speaker's extension settings, the reaction overlay size and whether fireworks play, live on the account Settings page instead of anywhere in the extension. The backend also ships extension tuning alongside them. These are Speechwave-wide animation values, such as font size ratios and fireworks spread distance, that used to be hardcoded in <code>content.js</code>. Bundling all of it into the channel join reply means the team can retune how the reaction overlay looks with a backend deploy. No new Chrome Web Store submission needed.
 
 <div class="collapsible">
   <div class="collapsible-trigger"><span class="collapsible-icon">▶</span> How the config actually reaches a slide</div>
@@ -91,11 +91,11 @@ Two things a speaker controls, overlay size and whether fireworks are enabled, l
   </div>
 </div>
 
-<code>content.js</code> sizes the overlay box as a percentage of the slide's actual rendered dimensions, <code>slideDimension * (overlay_size_percent / 100)</code>, rather than a fixed pixel box. Emoji font size, rise distance, and firework spread all scale off that same box using the ratios from the tuning payload, so a wider slide gets a proportionally wider overlay instead of the same absolute size crammed into more or less room.
+<code>content.js</code> sizes the reaction overlay as a percentage of the slide's actual rendered dimensions, <code>slideDimension * (overlay_size_percent / 100)</code>, rather than a fixed pixel box. Emoji font size, rise distance, and fireworks spread all scale off that same box using the extension tuning ratios, so a wider slide gets a proportionally wider reaction overlay instead of the same absolute size crammed into more or less room.
 
 ## Fullscreen re-parenting
 
-Google Slides fullscreen mode creates a new stacking context, which makes a <code>position: fixed</code> overlay attached to <code>&lt;body&gt;</code> invisible. The extension handles this by re-parenting the overlay element into the fullscreen element on <code>fullscreenchange</code>, and moving it back to <code>&lt;body&gt;</code> on exit.
+The reaction overlay is a <code>position: fixed</code> element attached to <code>&lt;body&gt;</code>, and Google Slides fullscreen mode creates a new stacking context that hides it. The extension handles this by re-parenting the reaction overlay into the fullscreen element on <code>fullscreenchange</code>, and moving it back to <code>&lt;body&gt;</code> on exit.
 
 ## Where the code lives
 
