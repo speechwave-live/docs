@@ -320,8 +320,8 @@ end</code></pre>
 <p>Trace the full path of a single reaction in Speechwave:</p>
 
 <ol>
-  <li><strong>User loads <code>/t/my-talk</code></strong> → Router maps to <code>TalkLive</code> → <code>mount/3</code> loads the talk, subscribes to PubSub</li>
-  <li><strong>User taps the 👏 button</strong> → <code>phx-click="react"</code> sends event → <code>handle_event("react", ...)</code> saves reaction, broadcasts via PubSub</li>
+  <li><strong>Participant loads <code>/t/my-talk</code></strong> → Router maps to <code>TalkLive</code> → <code>mount/3</code> loads the talk, subscribes to PubSub</li>
+  <li><strong>Participant taps the 👏 button</strong> → <code>phx-click="react"</code> sends event → <code>handle_event("react", ...)</code> saves reaction, broadcasts via PubSub</li>
   <li><strong>Every other TalkLive process</strong> receives the PubSub broadcast → <code>handle_info(%Broadcast{event: "new_reaction"}, ...)</code> → <code>push_event</code> triggers the JavaScript animation</li>
 </ol>
 
