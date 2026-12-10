@@ -25,6 +25,7 @@ exclude:
   - CLAUDE.md
   - mise.toml
   - pitchfork.toml
+  - docs/
 
 defaults:
   - scope:
