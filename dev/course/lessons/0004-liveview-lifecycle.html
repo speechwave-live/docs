@@ -188,7 +188,7 @@ end</code></pre>
 
 <p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/live/talk_live.ex#L24-L39">lib/speechwave_web/live/talk_live.ex:24-39</a></p>
 <pre><code>def handle_event("react", %{"emoji" => emoji}, socket) do
-  if RateLimiter.allow?(socket.assigns.session_id) do
+  if ReactionCooldown.allow?(socket.assigns.connection_id) do
     case Talks.get_active_session(socket.assigns.talk.id) do
       nil -> :ok
       session -> Reactions.create_reaction(session, emoji, socket.assigns.current_slide)
@@ -207,7 +207,7 @@ end</code></pre>
 <p>Read this step by step:</p>
 <ol>
   <li>Pattern match: only fires for <code>"react"</code> events, extracts the emoji</li>
-  <li>Rate-limit check using the socket's session ID</li>
+  <li>Reaction cooldown check using the socket's connection id</li>
   <li>If there's an active session, save the reaction to the database</li>
   <li>Broadcast the reaction to all subscribed clients via PubSub</li>
   <li>Return <code>{:noreply, socket}</code>: no assigns changed on <em>this</em> client's socket</li>

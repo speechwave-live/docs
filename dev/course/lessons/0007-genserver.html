@@ -65,7 +65,7 @@
 
 <h2>The problem GenServer solves</h2>
 
-<p>Everything in Elixir is immutable. You can't update a variable, can't modify a map in place, can't store something globally. So how does Speechwave's rate limiter remember when each session last reacted?</p>
+<p>Everything in Elixir is immutable. You can't update a variable, can't modify a map in place, can't store something globally. So how does Speechwave's reaction cooldown remember when each connection last reacted?</p>
 
 <p>The answer is <strong>processes</strong>. A GenServer is a long-lived process that holds state in memory. Other processes send it messages, and it responds, updating its internal state as needed. It's Elixir's answer to the problem that objects solve in OOP: encapsulating state with behavior.</p>
 
@@ -96,14 +96,22 @@
 
 <p>The client API runs in the <em>caller's</em> process. The callbacks run in the <em>GenServer's</em> process. The GenServer framework handles the message passing between them.</p>
 
-<h2>Speechwave's RateLimiter: the minimal GenServer</h2>
+<h2>Speechwave's ReactionCooldown: the minimal GenServer</h2>
 
 <p>Let's read the simplest GenServer in your codebase line by line:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/rate_limiter.ex">lib/speechwave/rate_limiter.ex</a></p>
-<pre><code>defmodule Speechwave.RateLimiter do
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/reaction_cooldown.ex">lib/speechwave/reaction_cooldown.ex</a></p>
+<pre><code>defmodule Speechwave.ReactionCooldown do
+  @moduledoc false
+  # GenServer that enforces the Reaction cooldown per connection using an ETS table.
+  # ETS (Erlang Term Storage) is an in-memory key/value store built into the
+  # BEAM — fast enough to check on every tap without hitting the database.
+  # The table is created with :public so allow?/1 can be called directly from
+  # any process without going through the GenServer's message queue.
   use GenServer
-  @table :rate_limiter
+
+  @cooldown_ms 3_000
+  @table :reaction_cooldown
 
   def start_link(_opts), do: GenServer.start_link(__MODULE__, [], name: __MODULE__)
 
@@ -112,15 +120,15 @@
     {:ok, %{}}
   end
 
-  def allow?(session_id) do
+  def allow?(connection_id) do
     now = System.monotonic_time(:millisecond)
 
-    case :ets.lookup(@table, session_id) do
-      [{^session_id, last_at}] when now - last_at < @cooldown_ms ->
+    case :ets.lookup(@table, connection_id) do
+      [{^connection_id, last_at}] when now - last_at &lt; @cooldown_ms -&gt;
         false
 
-      _ ->
-        :ets.insert(@table, {session_id, now})
+      _ -&gt;
+        :ets.insert(@table, {connection_id, now})
         true
     end
   end
@@ -131,19 +139,20 @@ end</code></pre>
 <table>
 <tr><th>Line</th><th>What it does</th></tr>
 <tr><td><code>use GenServer</code></td><td>Injects the GenServer behaviour, providing default implementations of all callbacks</td></tr>
-<tr><td><code>@table :rate_limiter</code></td><td>Name of the ETS table (an atom)</td></tr>
+<tr><td><code>@cooldown_ms 3_000</code></td><td>How long the reaction cooldown lasts, in milliseconds</td></tr>
+<tr><td><code>@table :reaction_cooldown</code></td><td>Name of the ETS table (an atom)</td></tr>
 <tr><td><code>start_link/1</code></td><td><strong>Client API.</strong> Starts the GenServer process, registering it under its module name so you can find it</td></tr>
 <tr><td><code>init/1</code></td><td><strong>Server callback.</strong> Runs once when the process starts. Creates the ETS table and returns the initial state (<code>%{}</code>)</td></tr>
 <tr><td><code>allow?/1</code></td><td><strong>Client API.</strong> Checks the ETS table directly. Doesn't go through the GenServer message queue</td></tr>
 </table>
 
 <div class="key-insight">
-<strong>Key insight:</strong> This GenServer is unusual: it uses ETS (a shared in-memory table) instead of GenServer state. The GenServer only exists to <em>own</em> the ETS table (the table is destroyed when its owning process dies). The <code>allow?/1</code> function reads/writes ETS directly from the caller's process, which is faster than sending a message to the GenServer and waiting for a reply. This is a performance optimization for hot paths like rate limiting.
+<strong>Key insight:</strong> This GenServer is unusual: it uses ETS (a shared in-memory table) instead of GenServer state. The GenServer only exists to <em>own</em> the ETS table (the table is destroyed when its owning process dies). The <code>allow?/1</code> function reads/writes ETS directly from the caller's process, which is faster than sending a message to the GenServer and waiting for a reply. This is a performance optimization for hot paths like the reaction cooldown.
 </div>
 
 <h2>The three callback types</h2>
 
-<p>The RateLimiter only uses <code>init/1</code>. A full GenServer uses up to three more callbacks. Here's how they map to concepts you already know:</p>
+<p>ReactionCooldown only uses <code>init/1</code>. A full GenServer uses up to three more callbacks. Here's how they map to concepts you already know:</p>
 
 <table>
 <tr><th>Callback</th><th>Triggered by</th><th>Returns</th><th>Like in LiveView</th></tr>
@@ -225,7 +234,7 @@ end</code></pre>
     Speechwave.Repo,
     {DNSCluster, query: Application.get_env(:speechwave, :dns_cluster_query) || :ignore},
     {Phoenix.PubSub, name: Speechwave.PubSub},
-    Speechwave.RateLimiter,           # ← started here
+    Speechwave.ReactionCooldown,      # ← started here
     Speechwave.AuthThrottle,          # ← started here
     SpeechwaveWeb.Endpoint,
     SpeechwaveWeb.Presence
@@ -234,9 +243,9 @@ end</code></pre>
 opts = [strategy: :one_for_one, name: Speechwave.Supervisor]
 Supervisor.start_link(children, opts)</code></pre>
 
-<p>Each entry in the <code>children</code> list is a process that the supervisor starts in order. When you see a module name like <code>Speechwave.RateLimiter</code>, the supervisor calls <code>RateLimiter.start_link/1</code>, which starts the GenServer.</p>
+<p>Each entry in the <code>children</code> list is a process that the supervisor starts in order. When you see a module name like <code>Speechwave.ReactionCooldown</code>, the supervisor calls <code>ReactionCooldown.start_link/1</code>, which starts the GenServer.</p>
 
-<p>The <code>:one_for_one</code> strategy means: if one child crashes, restart just that one. If the RateLimiter crashes, it restarts fresh. The ETS table is recreated in <code>init</code>, and rate limiting resumes (all sessions get a fresh start). The rest of the app keeps running.</p>
+<p>The <code>:one_for_one</code> strategy means: if one child crashes, restart just that one. If ReactionCooldown crashes, it restarts fresh. The ETS table is recreated in <code>init</code>, and the reaction cooldown resumes (every connection gets a fresh start). The rest of the app keeps running.</p>
 
 <div class="ruby">
 <strong>Ruby parallel:</strong> There's no direct equivalent. The closest is a process manager like systemd or foreman restarting a crashed worker. But Elixir supervisors are inside the application, react in milliseconds, and are the standard way to manage any stateful component. "Let it crash and restart clean" is the core philosophy. Instead of defensive error handling everywhere, you let processes fail and rely on supervision to recover.
@@ -244,7 +253,7 @@ Supervisor.start_link(children, opts)</code></pre>
 
 <h2>AuthThrottle: a richer example</h2>
 
-<p>AuthThrottle follows the same ETS-backed pattern as RateLimiter but with more complex logic: escalating cooldowns for IP throttling.</p>
+<p>AuthThrottle follows the same ETS-backed pattern as ReactionCooldown but with more complex logic: escalating cooldowns for IP throttling.</p>
 
 <p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/auth_throttle.ex#L68-L88">lib/speechwave/auth_throttle.ex:68-88</a></p>
 <pre><code>def allow_ip?(ip) when is_binary(ip) do
@@ -277,7 +286,7 @@ end</code></pre>
 <p>Most of the time, you don't need one. GenServers are for:</p>
 
 <ul>
-  <li><strong>In-memory state that must survive across requests</strong>: rate limits, caches, connection pools</li>
+  <li><strong>In-memory state that must survive across requests</strong>: cooldowns, caches, connection pools</li>
   <li><strong>Recurring work</strong>: scheduled tasks, periodic cleanup (like DbBackup)</li>
   <li><strong>Serialized access</strong>: when concurrent processes need to coordinate through a single bottleneck</li>
 </ul>
@@ -290,13 +299,13 @@ end</code></pre>
 
 <div class="quiz" id="q1">
   <h3>Question 1</h3>
-  <p>Why does <code>RateLimiter</code> use ETS instead of storing state in the GenServer's <code>state</code> argument?</p>
+  <p>Why does <code>ReactionCooldown</code> use ETS instead of storing state in the GenServer's <code>state</code> argument?</p>
   <label><input type="radio" name="q1" value="a" onclick="checkAnswer('q1','c')"> GenServer state can only hold strings and integers</label>
   <label><input type="radio" name="q1" value="b" onclick="checkAnswer('q1','c')"> ETS tables persist to disk, GenServer state doesn't</label>
   <label><input type="radio" name="q1" value="c" onclick="checkAnswer('q1','c')"> ETS can be read directly from any process without going through the GenServer's message queue, which is faster for a hot path</label>
   <label><input type="radio" name="q1" value="d" onclick="checkAnswer('q1','c')"> GenServer state is limited to 1MB of data</label>
   <div class="feedback correct" id="q1-correct">Right. If <code>allow?/1</code> had to send a message to the GenServer and wait for a reply, every reaction would queue behind all the others. With a <code>:public</code> ETS table, each LiveView process reads and writes directly, with no bottleneck. The GenServer only exists to own the table (so it's created on startup and recreated if the process restarts).</div>
-  <div class="feedback wrong" id="q1-wrong">GenServer state can hold any Elixir term and has no size limit. ETS doesn't persist to disk (it's in-memory). The key difference is about <em>how</em> the data is accessed. Think about what happens when many LiveView processes need to check the rate limit simultaneously. Try again.</div>
+  <div class="feedback wrong" id="q1-wrong">GenServer state can hold any Elixir term and has no size limit. ETS doesn't persist to disk (it's in-memory). The key difference is about <em>how</em> the data is accessed. Think about what happens when many LiveView processes need to check the reaction cooldown simultaneously. Try again.</div>
 </div>
 
 <div class="quiz" id="q2">
@@ -312,12 +321,12 @@ end</code></pre>
 
 <div class="quiz" id="q3">
   <h3>Question 3</h3>
-  <p>What happens if <code>Speechwave.RateLimiter</code> crashes at runtime?</p>
+  <p>What happens if <code>Speechwave.ReactionCooldown</code> crashes at runtime?</p>
   <label><input type="radio" name="q3" value="a" onclick="checkAnswer('q3','d')"> The entire Speechwave application shuts down</label>
-  <label><input type="radio" name="q3" value="b" onclick="checkAnswer('q3','d')"> Rate limiting is permanently disabled until manual restart</label>
-  <label><input type="radio" name="q3" value="c" onclick="checkAnswer('q3','d')"> The ETS table persists and rate limiting continues normally</label>
-  <label><input type="radio" name="q3" value="d" onclick="checkAnswer('q3','d')"> The supervisor restarts it automatically. <code>init</code> creates a fresh ETS table and rate limiting resumes (all sessions get a clean slate)</label>
-  <div class="feedback correct" id="q3-correct">Right. The <code>:one_for_one</code> supervisor detects the crash and restarts just the RateLimiter. <code>init/1</code> runs again, creates a new ETS table, and the process is back. The old table is gone (ETS tables are owned by their creating process), so all rate limits reset, which is fine, since a brief reset is better than downtime. This is "let it crash" in action.</div>
+  <label><input type="radio" name="q3" value="b" onclick="checkAnswer('q3','d')"> The reaction cooldown is permanently disabled until manual restart</label>
+  <label><input type="radio" name="q3" value="c" onclick="checkAnswer('q3','d')"> The ETS table persists and the reaction cooldown continues normally</label>
+  <label><input type="radio" name="q3" value="d" onclick="checkAnswer('q3','d')"> The supervisor restarts it automatically. <code>init</code> creates a fresh ETS table and the reaction cooldown resumes (every connection gets a clean slate)</label>
+  <div class="feedback correct" id="q3-correct">Right. The <code>:one_for_one</code> supervisor detects the crash and restarts just ReactionCooldown. <code>init/1</code> runs again, creates a new ETS table, and the process is back. The old table is gone (ETS tables are owned by their creating process), so every connection's reaction cooldown resets, which is fine, since a brief reset is better than downtime. This is "let it crash" in action.</div>
   <div class="feedback wrong" id="q3-wrong">Think about the supervision tree in <code>application.ex</code>. The <code>:one_for_one</code> strategy tells you what happens when a child crashes. And ETS tables are tied to their owning process. Try again.</div>
 </div>
 
@@ -342,7 +351,7 @@ end</code></pre>
 
 <pre><code>iex -S mix
 # Check the ETS table directly
-:ets.tab2list(:rate_limiter)
+:ets.tab2list(:reaction_cooldown)
 
 # See what's in the auth throttle tables
 :ets.tab2list(:auth_throttle_email)

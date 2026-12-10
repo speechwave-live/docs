@@ -137,18 +137,18 @@ title |> String.downcase() |> String.replace(~r/[^a-z0-9\s]/, "") |> String.trim
 <p><code>dbg</code> works with any expression, not just pipes:</p>
 
 <pre><code>def handle_event("react", %{"emoji" => emoji}, socket) do
-  dbg(socket.assigns.session_id)
-  dbg(RateLimiter.allow?(socket.assigns.session_id))
+  dbg(socket.assigns.connection_id)
+  dbg(ReactionCooldown.allow?(socket.assigns.connection_id))
   # ...
 end</code></pre>
 
 <p>Output:</p>
 
 <pre><code>[lib/speechwave_web/live/talk_live.ex:25]
-socket.assigns.session_id #=> "phx-F5k2..."
+socket.assigns.connection_id #=> "phx-F5k2..."
 
 [lib/speechwave_web/live/talk_live.ex:26]
-RateLimiter.allow?(socket.assigns.session_id) #=> true</code></pre>
+ReactionCooldown.allow?(socket.assigns.connection_id) #=> true</code></pre>
 
 <h2>IEx.pry: interactive breakpoints</h2>
 
@@ -230,18 +230,18 @@ Speechwave.Reactions.count_reactions(1)</code></pre>
 <pre><code># See all running named processes
 Process.registered()
 
-# Check if RateLimiter is running
-Process.whereis(Speechwave.RateLimiter)
+# Check if ReactionCooldown is running
+Process.whereis(Speechwave.ReactionCooldown)
 
-# Look at the ETS rate limiter table
-:ets.tab2list(:rate_limiter)
+# Look at the reaction cooldown's ETS table
+:ets.tab2list(:reaction_cooldown)
 
 # See the auth throttle state
 :ets.tab2list(:auth_throttle_email)
 :ets.tab2list(:auth_throttle_ip)
 
 # Get the GenServer's internal state
-:sys.get_state(Speechwave.RateLimiter)</code></pre>
+:sys.get_state(Speechwave.ReactionCooldown)</code></pre>
 
 <h3>Recompiling without restarting</h3>
 
@@ -288,10 +288,10 @@ recompile()
 import Ecto.Query
 Repo.all(from t in Talks.Talk, select: {t.title, t.slug})</code></pre>
 
-<p>Then check the rate limiter state:</p>
+<p>Then check the reaction cooldown state:</p>
 
-<pre><code>:ets.tab2list(:rate_limiter)
-:ets.info(:rate_limiter)</code></pre>
+<pre><code>:ets.tab2list(:reaction_cooldown)
+:ets.info(:reaction_cooldown)</code></pre>
 
 <h3>Exercise 3: pry into a LiveView</h3>
 

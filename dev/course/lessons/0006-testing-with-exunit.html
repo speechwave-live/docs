@@ -351,7 +351,7 @@ end</code></pre>
   }, 500
 end</code></pre>
 
-<p>The test subscribes to the same PubSub topic, triggers the event, then <code>assert_receive</code> checks that the broadcast arrived within 500ms. The opposite, <code>refute_receive</code>, verifies a message was <em>not</em> sent (used for the rate limiting test).</p>
+<p>The test subscribes to the same PubSub topic, triggers the event, then <code>assert_receive</code> checks that the broadcast arrived within 500ms. The opposite, <code>refute_receive</code>, verifies a message was <em>not</em> sent (used for the reaction cooldown test).</p>
 
 <div class="key-insight">
 <strong>Key insight:</strong> <code>assert_receive</code> and <code>refute_receive</code> are process mailbox assertions. In Elixir, every process has a mailbox. PubSub delivers messages to the subscribing process's mailbox. The test process <em>is</em> a process, so it can subscribe and check its own mailbox. This is unique to Elixir. No Ruby equivalent exists.
@@ -419,8 +419,8 @@ refute_receive %Phoenix.Socket.Broadcast{event: "new_reaction"}, 200</code></pre
   <label><input type="radio" name="q3" value="a" onclick="checkAnswer('q3','d')"> The click event was received by the LiveView process</label>
   <label><input type="radio" name="q3" value="b" onclick="checkAnswer('q3','d')"> The reaction was saved to the database</label>
   <label><input type="radio" name="q3" value="c" onclick="checkAnswer('q3','d')"> The emoji is displayed in the rendered HTML</label>
-  <label><input type="radio" name="q3" value="d" onclick="checkAnswer('q3','d')"> No PubSub broadcast was sent within 200ms (the reaction was rate-limited)</label>
-  <div class="feedback correct" id="q3-correct">Exactly. <code>refute_receive</code> waits the specified timeout (200ms) and asserts that no matching message arrived in the test process's mailbox. Since the test subscribed to PubSub earlier, this confirms the broadcast was suppressed, meaning the rate limiter blocked it.</div>
+  <label><input type="radio" name="q3" value="d" onclick="checkAnswer('q3','d')"> No PubSub broadcast was sent within 200ms (the reaction arrived during the reaction cooldown)</label>
+  <div class="feedback correct" id="q3-correct">Exactly. <code>refute_receive</code> waits the specified timeout (200ms) and asserts that no matching message arrived in the test process's mailbox. Since the test subscribed to PubSub earlier, this confirms the broadcast was suppressed, meaning <code>ReactionCooldown</code> dropped it.</div>
   <div class="feedback wrong" id="q3-wrong"><code>refute_receive</code> is the opposite of <code>assert_receive</code>. It asserts that a message was <em>not</em> received. Think about what PubSub broadcast the test is checking for (or rather, checking is absent). Try again.</div>
 </div>
 

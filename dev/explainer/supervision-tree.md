@@ -15,7 +15,7 @@ Speechwave.Application (supervisor)
 ├── Speechwave.Repo               (Ecto / SQLite)
 ├── DNSCluster                    (multi-node discovery)
 ├── Phoenix.PubSub                (name: Speechwave.PubSub)
-├── Speechwave.RateLimiter        (GenServer + ETS)
+├── Speechwave.ReactionCooldown   (GenServer + ETS)
 ├── Speechwave.ParticipantPlaces  (participant places per talk)
 ├── Speechwave.AuthThrottle       (magic-link send throttling)
 ├── Speechwave.DataExportThrottle (one data download per 5 minutes)
@@ -30,7 +30,7 @@ The strategy is <code>:one_for_one</code>: if one child crashes, only that child
 
 <div class="callout">
   <div class="callout-label">Why :one_for_one is safe here</div>
-  <p>A one_for_one strategy assumes children are mostly independent. Speechwave's children fit that assumption well: RateLimiter, ParticipantPlaces, Presence, and DbBackup don't depend on each other, they each just do their own job and get restarted on their own if something goes wrong.</p>
+  <p>A one_for_one strategy assumes children are mostly independent. Speechwave's children fit that assumption well: ReactionCooldown, ParticipantPlaces, Presence, and DbBackup don't depend on each other, they each just do their own job and get restarted on their own if something goes wrong.</p>
 </div>
 
 ## What happens when each child crashes
@@ -41,9 +41,9 @@ The strategy is <code>:one_for_one</code>: if one child crashes, only that child
   </thead>
   <tbody>
     <tr>
-      <td class="field">RateLimiter</td>
+      <td class="field">ReactionCooldown</td>
       <td>Restarts, its ETS table is recreated empty</td>
-      <td>Cooldown state is lost; everyone effectively gets a fresh window. Acceptable by design.</td>
+      <td>Reaction cooldown state is lost; everyone can react again right away. Acceptable by design.</td>
     </tr>
     <tr>
       <td class="field">ParticipantPlaces</td>
@@ -74,7 +74,7 @@ The crash behavior of <code>AuthThrottle</code>, <code>DataExportThrottle</code>
 
 <ul>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/application.ex">lib/speechwave/application.ex</a></li>
-  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/rate_limiter.ex">lib/speechwave/rate_limiter.ex</a></li>
+  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/reaction_cooldown.ex">lib/speechwave/reaction_cooldown.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/participant_places.ex">lib/speechwave/participant_places.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/auth_throttle.ex">lib/speechwave/auth_throttle.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/presence.ex">lib/speechwave_web/presence.ex</a></li>

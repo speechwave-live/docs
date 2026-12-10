@@ -47,7 +47,7 @@ defp mount_talk(talk, socket) do
 end
 </pre></div>
 
-<code>connected?(socket)</code> is false on the first render and true once the socket upgrades, so subscribing only when connected avoids subscribing twice. The owner's plan decides what happens next. On a plan with no participant limit the participant starts with a place (<code>place: :held</code>) and subscribes right away. On a limited plan the participant starts <code>:pending</code> and subscribes to nothing until the browser sends its anonymous UUID and <code>ParticipantPlaces</code> grants a place. A participant who is turned away sees a "This talk has reached its participant limit" panel, gets no reactions, and can't react. See [Plans and limits](/dev/explainer/plans-limits.html). Two PubSub topics get subscribed once a place is held: <code>reactions:#{slug}</code>, which this chapter is about, and <code>slides:#{slug}</code>, covered in [Slide tracking](/dev/explainer/slide-tracking.html). An unknown slug redirects home instead of erroring. And <code>connection_id: socket.id</code> gets set once here, then used throughout as the rate limiter's bucket key.
+<code>connected?(socket)</code> is false on the first render and true once the socket upgrades, so subscribing only when connected avoids subscribing twice. The owner's plan decides what happens next. On a plan with no participant limit the participant starts with a place (<code>place: :held</code>) and subscribes right away. On a limited plan the participant starts <code>:pending</code> and subscribes to nothing until the browser sends its anonymous UUID and <code>ParticipantPlaces</code> grants a place. A participant who is turned away sees a "This talk has reached its participant limit" panel, gets no reactions, and can't react. See [Plans and limits](/dev/explainer/plans-limits.html). Two PubSub topics get subscribed once a place is held: <code>reactions:#{slug}</code>, which this chapter is about, and <code>slides:#{slug}</code>, covered in [Slide tracking](/dev/explainer/slide-tracking.html). An unknown slug redirects home instead of erroring. And <code>connection_id: socket.id</code> gets set once here, then used throughout as the reaction cooldown's key.
 
 ## The reaction flow
 
@@ -67,18 +67,18 @@ end
       <div class="step-desc"><code>phx-click="react"</code> with <code>phx-value-emoji="🔥"</code> fires over the existing WebSocket. No HTTP request involved.</div>
     </div>
     <div class="stepper-step">
-      <div class="step-title">2. Rate limit check</div>
+      <div class="step-title">2. Reaction cooldown check</div>
       <div class="step-diagram">
         <div class="node dim">Reaction received</div>
         <div class="arrow">→</div>
-        <div class="node active">RateLimiter.allow?</div>
+        <div class="node active">ReactionCooldown.allow?</div>
       </div>
-      <div class="step-desc">If the reaction falls inside the cooldown window, it's silently dropped. No error is shown; the client-side disabled button is the only signal. See [WebSockets](/dev/explainer/websockets.html) for how the cooldown is enforced.</div>
+      <div class="step-desc">If the reaction arrives during the reaction cooldown, it's silently dropped. No error is shown; the client-side disabled button is the only signal. See [WebSockets](/dev/explainer/websockets.html) for how the reaction cooldown is enforced.</div>
     </div>
     <div class="stepper-step">
       <div class="step-title">3. Persist, if a session is active</div>
       <div class="step-diagram">
-        <div class="node dim">Rate limit passed</div>
+        <div class="node dim">Reaction cooldown passed</div>
         <div class="arrow">→</div>
         <div class="node active">Reactions.create_reaction</div>
       </div>
@@ -130,7 +130,7 @@ end
 
 <ul>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/live/talk_live.ex">lib/speechwave_web/live/talk_live.ex</a></li>
-  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/rate_limiter.ex">lib/speechwave/rate_limiter.ex</a></li>
+  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/reaction_cooldown.ex">lib/speechwave/reaction_cooldown.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/reactions.ex">lib/speechwave/reactions.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/talks.ex">lib/speechwave/talks.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/channels/reaction_channel.ex">lib/speechwave_web/channels/reaction_channel.ex</a></li>

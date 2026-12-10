@@ -22,7 +22,7 @@ Speechwave lets a speaker's audience react to a talk in real time, with emojis t
   <div class="arch-node highlight">
     <span class="arch-node-emoji">⚡</span>
     <span class="arch-node-label">Phoenix server</span>
-    <span class="arch-node-sub">Rate-limits, persists, broadcasts</span>
+    <span class="arch-node-sub">Applies the reaction cooldown, persists, broadcasts</span>
   </div>
   <div class="arch-arrow">
     <span class="arch-arrow-line">→</span>
@@ -35,7 +35,7 @@ Speechwave lets a speaker's audience react to a talk in real time, with emojis t
   </div>
 </div>
 
-The **participant** opens a talk's URL on their phone and gets a plain web page powered by Phoenix LiveView. The **server** takes each reaction, checks it against a rate limit, stores it if a session is recording, and broadcasts it to everyone listening. The **speaker** runs a Chrome extension on their laptop that listens for those broadcasts and draws the emoji on top of Google Slides.
+The **participant** opens a talk's URL on their phone and gets a plain web page powered by Phoenix LiveView. The **server** takes each reaction, checks it against the reaction cooldown, stores it if a session is recording, and broadcasts it to everyone listening. The **speaker** runs a Chrome extension on their laptop that listens for those broadcasts and draws the emoji on top of Google Slides.
 
 Two separate WebSocket connections carry that traffic, and it's worth knowing them apart early, because later chapters refer back to this table constantly.
 
@@ -72,7 +72,7 @@ lib/speechwave/                     core domain logic, no web concerns
   reactions.ex                      emoji reactions and slide aggregation
   accounts.ex                       users, tokens, identities
   plans.ex                          plans and their limits
-  rate_limiter.ex                   per-connection cooldown
+  reaction_cooldown.ex              per-connection reaction cooldown
   auth_throttle.ex                  magic-link send throttling
   db_backup.ex                      scheduled snapshot uploads
 

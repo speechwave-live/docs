@@ -56,8 +56,8 @@
   <td>Must start before the Endpoint (which depends on it).</td>
 </tr>
 <tr>
-  <td><code>Speechwave.RateLimiter</code></td>
-  <td>GenServer owning the ETS table for reaction rate limiting (a short cooldown).</td>
+  <td><code>Speechwave.ReactionCooldown</code></td>
+  <td>GenServer owning the ETS table that enforces the reaction cooldown.</td>
   <td>Before Endpoint: must be ready when LiveViews start handling reactions.</td>
 </tr>
 <tr>
@@ -94,7 +94,7 @@
 <h2>Child spec formats</h2>
 
 <pre><code># Module name: calls Module.start_link([])
-Speechwave.RateLimiter
+Speechwave.ReactionCooldown
 
 # Tuple: passes options to Module.start_link(opts)
 {Phoenix.PubSub, name: Speechwave.PubSub}

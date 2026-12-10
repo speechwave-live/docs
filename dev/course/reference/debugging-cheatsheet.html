@@ -93,14 +93,14 @@ Repo.all(Talks.Talk)
 Repo.get_by(Talks.Talk, slug: "my-talk")
 
 # ETS tables
-:ets.tab2list(:rate_limiter)
-:ets.info(:rate_limiter)
-:ets.lookup(:rate_limiter, "session-id")
+:ets.tab2list(:reaction_cooldown)
+:ets.info(:reaction_cooldown)
+:ets.lookup(:reaction_cooldown, "phx-F5k2...")
 
 # Processes
 Process.registered()                    # all named processes
-Process.whereis(Speechwave.RateLimiter) # find a specific one
-:sys.get_state(Speechwave.RateLimiter)  # GenServer internal state
+Process.whereis(Speechwave.ReactionCooldown) # find a specific one
+:sys.get_state(Speechwave.ReactionCooldown)  # GenServer internal state
 
 # Application config
 Application.get_all_env(:speechwave)</code></pre>

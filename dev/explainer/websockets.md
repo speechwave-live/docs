@@ -80,24 +80,31 @@ socket "/socket", SpeechwaveWeb.UserSocket,
 
 <code>Endpoint.broadcast!/3</code> doesn't care whether a subscriber is a LiveView process or a Channel process, it just delivers to everyone on the topic. That's the whole trick behind [Emoji journey](/dev/explainer/emoji-journey.html): <code>TalkLive.handle_event</code> never needs to know the extension exists at all.
 
-## Rate limiting
+## Reaction cooldown
 
-<div class="code-block"><span class="label">rate_limiter.ex</span><pre>
-defmodule Speechwave.RateLimiter do
+<div class="code-block"><span class="label">reaction_cooldown.ex (excerpt)</span><pre>
+defmodule Speechwave.ReactionCooldown do
   use GenServer
-  @table :rate_limiter
 
-  def allow?(session_id) do
+  @cooldown_ms 3_000
+  @table :reaction_cooldown
+
+  def allow?(connection_id) do
     now = System.monotonic_time(:millisecond)
-    case :ets.lookup(@table, session_id) do
-      [{^session_id, last_at}] when now - last_at < @cooldown_ms -> false
-      _ -> :ets.insert(@table, {session_id, now}); true
+
+    case :ets.lookup(@table, connection_id) do
+      [{^connection_id, last_at}] when now - last_at &lt; @cooldown_ms -&gt;
+        false
+
+      _ -&gt;
+        :ets.insert(@table, {connection_id, now})
+        true
     end
   end
 end
 </pre></div>
 
-Each browser tab gets its own bucket, keyed by its connection id. Reactions inside a short cooldown window are silently dropped; the button's client-side disabled state and countdown are the only UX signal, but the real enforcement happens here, server-side.
+Each browser tab gets its own reaction cooldown, keyed by its connection id. A reaction sent less than three seconds after the tab's last one is silently dropped; the button's client-side disabled state and countdown are the only UX signal, but the real enforcement happens here, server-side.
 
 <div class="callout">
   <div class="callout-label">Why ETS and not the GenServer directly?</div>
@@ -109,7 +116,7 @@ Each browser tab gets its own bucket, keyed by its connection id. Reactions insi
   <p>The join-time check above is backed by <code>Presence.track/3</code>, called once a join succeeds. Each connection registers itself under <code>speakers:&lt;user id&gt;</code>, and Presence removes the entry automatically when the channel process exits. That makes <code>Presence.list("speakers:#{user.id}") |> map_size()</code> an accurate count of that user's open connections. The check and the tracking aren't atomic, so two joins in the same instant can both pass, which is fine for a soft guardrail. The participant limit is separate, enforced by <code>ParticipantPlaces</code>. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a>.</p>
 </div>
 
-There's also a client-side cooldown in the emoji buttons themselves, a disabled state plus a visible countdown, but that's UX polish. The ETS check above is the actual enforcement.
+The emoji buttons also show the reaction cooldown on the client, a disabled state plus a visible countdown, but that's UX polish. The ETS check above is the actual enforcement.
 
 ## Where the code lives
 
@@ -117,7 +124,7 @@ There's also a client-side cooldown in the emoji buttons themselves, a disabled 
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/endpoint.ex">lib/speechwave_web/endpoint.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/channels/user_socket.ex">lib/speechwave_web/channels/user_socket.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/channels/reaction_channel.ex">lib/speechwave_web/channels/reaction_channel.ex</a></li>
-  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/rate_limiter.ex">lib/speechwave/rate_limiter.ex</a></li>
+  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/reaction_cooldown.ex">lib/speechwave/reaction_cooldown.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/presence.ex">lib/speechwave_web/presence.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/assets/js/hooks/emoji_buttons.js">assets/js/hooks/emoji_buttons.js</a></li>
 </ul>
