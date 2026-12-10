@@ -7,11 +7,11 @@ nav_order: 8
 
 # Plans and limits
 
-Speechwave has three plan tiers, free, pro, and org, and two things they gate: how many audience members can be connected to a talk at once, and how many full sessions can be recorded in a month. A separate guardrail limits how many extension connections one account can open.
+Speechwave has three Plans, the Free plan, the Pro plan, and the Enterprise plan, and two things they gate: how many audience members can be connected to a talk at once, and how many full sessions can be recorded in a month. A separate guardrail limits how many extension connections one account can open.
 
 <table class="schema-table">
   <thead>
-    <tr><th>Feature</th><th>Free</th><th>Pro / Org</th><th>Enforced where</th></tr>
+    <tr><th>Feature</th><th>Free</th><th>Pro / Enterprise</th><th>Enforced where</th></tr>
   </thead>
   <tbody>
     <tr>
@@ -29,7 +29,7 @@ Speechwave has three plan tiers, free, pro, and org, and two things they gate: h
   </tbody>
 </table>
 
-Pro and org accounts share the same unlimited treatment on both of these, so if you're comparing plans for participant or session caps, the only real distinction is free versus paid. Current numbers live on the <a href="https://speechwave.live/pricing">pricing page</a> rather than here, since this chapter is about how the checks work, not what the thresholds happen to be today.
+Pro plan and Enterprise plan accounts share the same unlimited treatment on both of these, so if you're comparing plans for participant or session caps, the only real distinction is free versus paid. Current numbers live on the <a href="https://speechwave.live/pricing">pricing page</a> rather than here, since this chapter is about how the checks work, not what the thresholds happen to be today.
 
 ## Where each limit is enforced
 

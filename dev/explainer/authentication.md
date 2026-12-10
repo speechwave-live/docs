@@ -122,7 +122,7 @@ end
   </thead>
   <tbody>
     <tr><td class="field">email</td><td class="type">string</td><td>The sign-in identity, no password stored alongside it</td></tr>
-    <tr><td class="field">plan</td><td class="type">atom</td><td>free, pro, or org, see Plans and limits</td></tr>
+    <tr><td class="field">plan</td><td class="type">atom</td><td><code>:free</code>, <code>:pro</code>, or <code>:enterprise</code>, see Plans and limits</td></tr>
     <tr><td class="field">api_key</td><td class="type">string</td><td>A long random key, auto-generated, used by the Chrome extension</td></tr>
   </tbody>
 </table>

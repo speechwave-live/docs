@@ -37,7 +37,7 @@ Idempotency matters here because sessions get started and stopped from a Chrome 
 
 <div class="callout">
   <div class="callout-label">Where the check fires</div>
-  <p>Before creating a session, the channel checks the talk owner's plan against how many full sessions they've already recorded this month. Free-tier accounts have an audience cap and a monthly session cap; paid tiers don't. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a> for how that's enforced, and <a href="https://speechwave.live/pricing">the pricing page</a> for current numbers. If the cap is hit, the channel replies with <code>session_limit_reached</code> and no session is created. The dashboard also reads the count at page load, so a speaker can see their usage before they run into the wall.</p>
+  <p>Before creating a session, the channel checks the talk owner's plan against how many full sessions they've already recorded this month. Free plan accounts have a Participant limit and a Monthly session limit; Paid plans don't. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a> for how that's enforced, and <a href="https://speechwave.live/pricing">the pricing page</a> for current numbers. If the Monthly session limit is reached, the channel replies with <code>session_limit_reached</code> and no session is created. The dashboard also reads the count at page load, so a speaker can see their usage before they run into the wall.</p>
 </div>
 
 A "full" session, for the purposes of that monthly count, is one that runs past a short minimum length, so a session ended almost immediately doesn't count against the cap.

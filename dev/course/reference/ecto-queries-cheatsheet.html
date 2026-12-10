@@ -54,7 +54,7 @@
 <pre><code>from u in User,
   where: u.email == ^email,              # filter (^ pins external value)
   where: not is_nil(u.api_key),          # NULL check
-  where: u.plan in [:pro, :org],         # IN list
+  where: u.plan in [:pro, :enterprise],  # IN list
   join: i in assoc(u, :identities),      # inner join via association
   left_join: t in assoc(u, :talks),      # left join (keeps unmatched)
   join: t in Talk, on: t.user_id == u.id,# explicit join condition
