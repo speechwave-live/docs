@@ -67,7 +67,7 @@ The full set a participant can pick from, straight from <a href="https://github.
 
 ## Deleting a user
 
-Every table above hangs off a user through <code>on_delete: :delete_all</code> foreign keys: talks belong to a user, sessions to a talk, and reactions to a session. Deleting the <code>users</code> row therefore removes the whole tree, along with the user's consents, linked identities and login tokens. Nothing else references a user, so one delete is enough.
+Every table above hangs off a user through <code>on_delete: :delete_all</code> foreign keys: talks belong to a user, sessions to a talk, and reactions to a session. Deleting the <code>users</code> row therefore removes the whole tree, along with the user's marketing consent records, identities and every token they hold, such as those behind their sign-in links and browser sessions. Nothing else references a user, so one delete is enough.
 
 The id of the deleted user is also written to a small separate SQLite file, <code>deletions.db</code>, with the time of the deletion. It holds a single table of two columns and nothing else about the person. After 30 days the id is set to NULL and only the timestamp stays. See [DB backup](/dev/explainer/db-backup.html) for why it exists and how it is used after a restore.
 
