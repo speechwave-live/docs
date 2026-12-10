@@ -16,7 +16,7 @@ actually sent an email.
 - **By email**: each address can get one new link every 60 seconds.
   Requesting again sooner just doesn't send anything.
 - **By IP**: the first extra request within 30 seconds is blocked. Each
-  repeat violation doubles that cooldown, up to a 30-minute cap, and it
+  repeat violation doubles that wait, up to a 30-minute cap, and it
   drops back to 30 seconds as soon as a request goes through.
 
 If you've requested a few links in quick succession, wait a minute or two,
