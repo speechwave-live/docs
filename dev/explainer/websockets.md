@@ -106,7 +106,7 @@ Each browser tab gets its own bucket, keyed by its connection id. Taps inside a 
 
 <div class="callout">
   <div class="callout-label">Connection count via Presence</div>
-  <p>The join-time check above is backed by <code>Presence.track/3</code>, called once a join succeeds. Each connection registers itself under <code>speakers:&lt;user id&gt;</code>, and Presence removes the entry automatically when the channel process exits. That makes <code>Presence.list("speakers:#{user.id}") |> map_size()</code> an accurate count of that user's open connections. The check and the tracking aren't atomic, so two joins in the same instant can both pass, which is fine for a soft guardrail. Audience size is a different limit, enforced by <code>AudienceSlots</code>. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a>.</p>
+  <p>The join-time check above is backed by <code>Presence.track/3</code>, called once a join succeeds. Each connection registers itself under <code>speakers:&lt;user id&gt;</code>, and Presence removes the entry automatically when the channel process exits. That makes <code>Presence.list("speakers:#{user.id}") |> map_size()</code> an accurate count of that user's open connections. The check and the tracking aren't atomic, so two joins in the same instant can both pass, which is fine for a soft guardrail. The participant limit is separate, enforced by <code>ParticipantPlaces</code>. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a>.</p>
 </div>
 
 There's also a client-side cooldown in the emoji buttons themselves, a disabled state plus a visible countdown, but that's UX polish. The ETS check above is the actual enforcement.

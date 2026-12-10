@@ -16,20 +16,38 @@ When a participant opens <code>/t/my-talk</code>, <code>TalkLive.mount/3</code> 
 <div class="code-block"><span class="label">talk_live.ex</span><pre>
 def mount(%{"slug" => slug}, _session, socket) do
   case Talks.get_talk_with_owner(slug) do
-    nil -> {:ok, redirect(socket, to: "/")}
+    nil ->
+      {:ok, redirect(socket, to: "/")}
+
     talk ->
-      limit = Plans.limit(:participant_limit, talk.user.plan)
-      slot = if limit == :unlimited, do: :held, else: :pending
-
-      if slot == :held and connected?(socket), do: subscribe(talk)
-
-      {:ok, assign(socket, talk: talk, participant_limit: limit, slot: slot,
-                   emojis: @emojis, session_id: socket.id, current_slide: 0)}
+      if static_changed?(socket) do
+        {:ok, redirect(socket, to: ~p"/t/#{talk.slug}")}
+      else
+        mount_talk(talk, socket)
+      end
   end
+end
+
+defp mount_talk(talk, socket) do
+  limit = Plans.limit(:participant_limit, talk.user.plan)
+  place = if limit == :unlimited, do: :held, else: :pending
+
+  if place == :held and connected?(socket), do: subscribe(talk)
+
+  {:ok,
+   assign(socket,
+     talk: talk,
+     participant_limit: limit,
+     place: place,
+     emojis: @emojis,
+     connection_id: socket.id,
+     client_id: nil,
+     current_slide: 0
+   )}
 end
 </pre></div>
 
-<code>connected?(socket)</code> is false on the first render and true once the socket upgrades, so subscribing only when connected avoids subscribing twice. The owner's plan decides what happens next. On a plan with no participant limit the participant starts with a place (<code>slot: :held</code>) and subscribes right away. On a limited plan the participant starts <code>:pending</code> and subscribes to nothing until the browser sends its anonymous UUID and <code>AudienceSlots</code> grants a place. A participant who is turned away sees a "This talk has reached its participant limit" panel, gets no reactions, and can't react. See [Plans and limits](/dev/explainer/plans-limits.html). Two PubSub topics get subscribed once a place is held: <code>reactions:#{slug}</code>, which this chapter is about, and <code>slides:#{slug}</code>, covered in [Slide tracking](/dev/explainer/slide-tracking.html). An unknown slug redirects home instead of erroring. And <code>session_id: socket.id</code> gets set once here, then used throughout as the rate limiter's bucket key.
+<code>connected?(socket)</code> is false on the first render and true once the socket upgrades, so subscribing only when connected avoids subscribing twice. The owner's plan decides what happens next. On a plan with no participant limit the participant starts with a place (<code>place: :held</code>) and subscribes right away. On a limited plan the participant starts <code>:pending</code> and subscribes to nothing until the browser sends its anonymous UUID and <code>ParticipantPlaces</code> grants a place. A participant who is turned away sees a "This talk has reached its participant limit" panel, gets no reactions, and can't react. See [Plans and limits](/dev/explainer/plans-limits.html). Two PubSub topics get subscribed once a place is held: <code>reactions:#{slug}</code>, which this chapter is about, and <code>slides:#{slug}</code>, covered in [Slide tracking](/dev/explainer/slide-tracking.html). An unknown slug redirects home instead of erroring. And <code>connection_id: socket.id</code> gets set once here, then used throughout as the rate limiter's bucket key.
 
 ## The tap to emoji flow
 

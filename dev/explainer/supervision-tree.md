@@ -16,7 +16,7 @@ Speechwave.Application (supervisor)
 ├── DNSCluster                    (multi-node discovery)
 ├── Phoenix.PubSub                (name: Speechwave.PubSub)
 ├── Speechwave.RateLimiter        (GenServer + ETS)
-├── Speechwave.AudienceSlots      (audience places per talk)
+├── Speechwave.ParticipantPlaces  (participant places per talk)
 ├── Speechwave.AuthThrottle       (magic-link send throttling)
 ├── Speechwave.DataExportThrottle (one data download per 5 minutes)
 ├── Speechwave.Talks.SessionReaper          (closes abandoned sessions)
@@ -30,7 +30,7 @@ The strategy is <code>:one_for_one</code>: if one child crashes, only that child
 
 <div class="callout">
   <div class="callout-label">Why :one_for_one is safe here</div>
-  <p>A one_for_one strategy assumes children are mostly independent. Speechwave's children fit that assumption well: RateLimiter, AudienceSlots, Presence, and DbBackup don't depend on each other, they each just do their own job and get restarted on their own if something goes wrong.</p>
+  <p>A one_for_one strategy assumes children are mostly independent. Speechwave's children fit that assumption well: RateLimiter, ParticipantPlaces, Presence, and DbBackup don't depend on each other, they each just do their own job and get restarted on their own if something goes wrong.</p>
 </div>
 
 ## What happens when each child crashes
@@ -46,8 +46,8 @@ The strategy is <code>:one_for_one</code>: if one child crashes, only that child
       <td>Cooldown state is lost; everyone effectively gets a fresh window. Acceptable by design.</td>
     </tr>
     <tr>
-      <td class="field">AudienceSlots</td>
-      <td>Restarts empty, so every audience place is forgotten</td>
+      <td class="field">ParticipantPlaces</td>
+      <td>Restarts empty, so every place is forgotten</td>
       <td>Up to the plan's limit of additional people can get in until existing participants reconnect, and a deploy on a full talk can turn away someone who held a place. It fails open on purpose. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a>.</td>
     </tr>
     <tr>
@@ -75,7 +75,7 @@ The crash behavior of <code>AuthThrottle</code>, <code>DataExportThrottle</code>
 <ul>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/application.ex">lib/speechwave/application.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/rate_limiter.ex">lib/speechwave/rate_limiter.ex</a></li>
-  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/audience_slots.ex">lib/speechwave/audience_slots.ex</a></li>
+  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/participant_places.ex">lib/speechwave/participant_places.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/auth_throttle.ex">lib/speechwave/auth_throttle.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/presence.ex">lib/speechwave_web/presence.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/db_backup.ex">lib/speechwave/db_backup.ex</a></li>

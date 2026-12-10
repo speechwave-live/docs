@@ -18,7 +18,7 @@ Speechwave has three plans, the free plan, the pro plan, and the enterprise plan
       <td class="field">People connected at once, per talk</td>
       <td>Capped, see <a href="https://speechwave.live/pricing">pricing</a></td>
       <td>Unlimited</td>
-      <td><code>TalkLive</code>, using <code>AudienceSlots</code></td>
+      <td><code>TalkLive</code>, using <code>ParticipantPlaces</code></td>
     </tr>
     <tr>
       <td class="field">Full sessions per month</td>
@@ -33,9 +33,9 @@ Paid plan accounts share the same unlimited treatment on both of these, so if yo
 
 ## Where each limit is enforced
 
-The **participant limit** is checked when a participant opens the participant page, not when the speaker's extension connects. Once the participant's browser has sent its anonymous UUID, <code>TalkLive</code> asks <code>AudienceSlots.claim/4</code> for a place. If the talk is full, the participant gets a "This talk has reached its participant limit" panel with a **Try again** link, is never subscribed to the reaction stream, and their <code>react</code> events are ignored. Paid plans skip the check entirely and never call <code>AudienceSlots</code>.
+The **participant limit** is checked when a participant opens the participant page, not when the speaker's extension connects. Once the participant's browser has sent its anonymous UUID, <code>TalkLive</code> asks <code>ParticipantPlaces.claim/4</code> for a place. If the talk is full, the participant gets a "This talk has reached its participant limit" panel with a **Try again** link, is never subscribed to the reaction stream, and their <code>react</code> events are ignored. Paid plans skip the check entirely and never call <code>ParticipantPlaces</code>.
 
-<code>AudienceSlots</code> is a small GenServer that owns the places:
+<code>ParticipantPlaces</code> is a small GenServer that owns the places:
 
 - **Serialized claims.** One process handles every claim, so two people can't both take the last place.
 - **One person, one place.** A place is keyed by a SHA-256 of the browser's UUID (or of the LiveView's own id when the browser sends none), so a second tab or a reconnect shares it. The raw UUID never reaches the server's state.
@@ -62,7 +62,7 @@ The **monthly session limit** is checked when the extension sends a <code>start_
 
 <ul>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/plans.ex">lib/speechwave/plans.ex</a></li>
-  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/audience_slots.ex">lib/speechwave/audience_slots.ex</a></li>
+  <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave/participant_places.ex">lib/speechwave/participant_places.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/live/talk_live.ex">lib/speechwave_web/live/talk_live.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/channels/reaction_channel.ex">lib/speechwave_web/channels/reaction_channel.ex</a></li>
   <li><a href="https://github.com/speechwave-live/speechwave/blob/main/lib/speechwave_web/presence.ex">lib/speechwave_web/presence.ex</a></li>
