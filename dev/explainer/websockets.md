@@ -61,7 +61,7 @@ Four checks run in order, and each one has a specific failure reason:
   <tbody>
     <tr><td class="field">not_found</td><td>The slug doesn't match any talk</td></tr>
     <tr><td class="field">unauthorized</td><td>The API key doesn't resolve, or resolves to a user who doesn't own this talk</td></tr>
-    <tr><td class="field">capacity_reached</td><td>This account already has three extension connections open at once, counted live via Presence across all of its talks. It is an account-sharing guardrail, not an audience limit. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a> for how limits work.</td></tr>
+    <tr><td class="field">capacity_reached</td><td>This account already has three extension connections open at once, counted live via Presence across all of its talks. It is an account-sharing guardrail, not a participant limit. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a> for how limits work.</td></tr>
   </tbody>
 </table>
 

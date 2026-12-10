@@ -18,7 +18,7 @@ def mount(%{"slug" => slug}, _session, socket) do
   case Talks.get_talk_with_owner(slug) do
     nil -> {:ok, redirect(socket, to: "/")}
     talk ->
-      limit = Plans.limit(:max_participants, talk.user.plan)
+      limit = Plans.limit(:participant_limit, talk.user.plan)
       slot = if limit == :unlimited, do: :held, else: :pending
 
       if slot == :held and connected?(socket), do: subscribe(talk)
@@ -29,7 +29,7 @@ def mount(%{"slug" => slug}, _session, socket) do
 end
 </pre></div>
 
-<code>connected?(socket)</code> is false on the first render and true once the socket upgrades, so subscribing only when connected avoids subscribing twice. The owner's plan decides what happens next. On a plan with no audience limit the visitor starts with a place (<code>slot: :held</code>) and subscribes right away. On a limited plan the visitor starts <code>:pending</code> and subscribes to nothing until the browser sends its anonymous audience id and <code>AudienceSlots</code> grants a place. A visitor who is turned away sees a "This talk is full" panel, gets no reactions, and can't react. See [Plans and limits](/dev/explainer/plans-limits.html). Two PubSub topics get subscribed once a place is held: <code>reactions:#{slug}</code>, which this chapter is about, and <code>slides:#{slug}</code>, covered in [Slide tracking](/dev/explainer/slide-tracking.html). An unknown slug redirects home instead of erroring. And <code>session_id: socket.id</code> gets set once here, then used throughout as the rate limiter's bucket key.
+<code>connected?(socket)</code> is false on the first render and true once the socket upgrades, so subscribing only when connected avoids subscribing twice. The owner's plan decides what happens next. On a plan with no participant limit the visitor starts with a place (<code>slot: :held</code>) and subscribes right away. On a limited plan the visitor starts <code>:pending</code> and subscribes to nothing until the browser sends its anonymous audience id and <code>AudienceSlots</code> grants a place. A visitor who is turned away sees a "This talk is full" panel, gets no reactions, and can't react. See [Plans and limits](/dev/explainer/plans-limits.html). Two PubSub topics get subscribed once a place is held: <code>reactions:#{slug}</code>, which this chapter is about, and <code>slides:#{slug}</code>, covered in [Slide tracking](/dev/explainer/slide-tracking.html). An unknown slug redirects home instead of erroring. And <code>session_id: socket.id</code> gets set once here, then used throughout as the rate limiter's bucket key.
 
 ## The tap to emoji flow
 

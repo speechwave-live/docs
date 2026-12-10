@@ -7,7 +7,7 @@ nav_order: 8
 
 # Plans and limits
 
-Speechwave has three Plans, the Free plan, the Pro plan, and the Enterprise plan, and two things they gate: how many audience members can be connected to a talk at once, and how many full sessions can be recorded in a month. A separate guardrail limits how many extension connections one account can open.
+Speechwave has three plans, the free plan, the pro plan, and the enterprise plan, and two things they gate: how many participants can be connected to a talk at once, and how many full sessions can be recorded in a month. A separate guardrail limits how many extension connections one account can open.
 
 <table class="schema-table">
   <thead>
@@ -29,11 +29,11 @@ Speechwave has three Plans, the Free plan, the Pro plan, and the Enterprise plan
   </tbody>
 </table>
 
-Pro plan and Enterprise plan accounts share the same unlimited treatment on both of these, so if you're comparing plans for participant or session caps, the only real distinction is free versus paid. Current numbers live on the <a href="https://speechwave.live/pricing">pricing page</a> rather than here, since this chapter is about how the checks work, not what the thresholds happen to be today.
+Paid plan accounts share the same unlimited treatment on both of these, so if you're comparing plans for participant limits or monthly session limits, the only real distinction is free versus paid. Current numbers live on the <a href="https://speechwave.live/pricing">pricing page</a> rather than here, since this chapter is about how the checks work, not what the thresholds happen to be today.
 
 ## Where each limit is enforced
 
-The **audience cap** is checked when an attendee opens the audience page, not when the speaker's extension connects. Once the attendee's browser has sent its anonymous audience id, <code>TalkLive</code> asks <code>AudienceSlots.claim/4</code> for a place. If the talk is full, the visitor gets a "This talk is full" panel with a **Try again** link, is never subscribed to the reaction stream, and their <code>react</code> events are ignored. Paid plans skip the check entirely and never call <code>AudienceSlots</code>.
+The **participant limit** is checked when an attendee opens the audience page, not when the speaker's extension connects. Once the attendee's browser has sent its anonymous audience id, <code>TalkLive</code> asks <code>AudienceSlots.claim/4</code> for a place. If the talk is full, the visitor gets a "This talk is full" panel with a **Try again** link, is never subscribed to the reaction stream, and their <code>react</code> events are ignored. Paid plans skip the check entirely and never call <code>AudienceSlots</code>.
 
 <code>AudienceSlots</code> is a small GenServer that owns the places:
 
@@ -51,11 +51,11 @@ The first time a visitor is turned away during a session, <code>TalkLive</code> 
 
 The **extension guardrail** is separate and has nothing to do with audience size. <code>ReactionChannel.join/3</code> counts the user's live extension connections in Presence under <code>speakers:&lt;user id&gt;</code> and rejects a fourth with <code>capacity_reached</code>. It exists to discourage sharing one account widely, so it is the same for every plan. See [WebSockets](/dev/explainer/websockets.html) for the full join check chain.
 
-The **session cap** is checked when the extension sends a <code>start_session</code> message (see [Talk sessions](/dev/explainer/talk-sessions.html)). A session only counts toward that monthly total once it's run long enough to be considered "full", short recordings don't count against it.
+The **monthly session limit** is checked when the extension sends a <code>start_session</code> message (see [Talk sessions](/dev/explainer/talk-sessions.html)). A session only counts toward that monthly total once it's run long enough to be considered "full", short recordings don't count against it.
 
 <div class="callout">
   <div class="callout-label">Where the check fires</div>
-  <p><code>start_session</code> is rejected with a session-limit error once the monthly cap is hit, and the dashboard reads the same count at page load so a speaker can see their usage before they hit the wall.</p>
+  <p><code>start_session</code> is rejected with a session-limit error once the monthly session limit is reached, and the dashboard reads the same count at page load so a speaker can see their usage before they hit the wall.</p>
 </div>
 
 ## Where the code lives

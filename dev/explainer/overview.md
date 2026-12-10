@@ -71,7 +71,7 @@ lib/speechwave/                     core domain logic, no web concerns
   talks.ex                          talks and talk sessions
   reactions.ex                      emoji reactions and slide aggregation
   accounts.ex                       users, tokens, identities
-  plans.ex                          Plans and limits
+  plans.ex                          plans and their limits
   rate_limiter.ex                   per-connection cooldown
   auth_throttle.ex                  magic-link send throttling
   db_backup.ex                      scheduled snapshot uploads

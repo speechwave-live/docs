@@ -112,7 +112,7 @@ At the top, a row of boxes summarizes the session:
 - **Top Reaction**: the emoji your audience sent most often.
 
 A box is left out when there's nothing to show. Sessions recorded before
-Speechwave started counting participants, for example, don't have Reacting participants.
+Speechwave started counting participants, for example, don't have reacting participants.
 
 ### Reactions over time
 
@@ -155,11 +155,11 @@ compared.
 
 ### When your audience hit the limit
 
-If the free plan's audience limit turned someone away during the session, the
+If the free plan's participant limit turned someone away during the session, the
 page says so: **"Participant limit reached 23 minutes after the session began
 (8:38 PM CST)."** The first number is how far into the session it happened, and
 the clock time is shown in your own time zone. Nothing appears if nobody was
-turned away. See [Audience limit](#audience-limit) below for how the limit
+turned away. See [Participant limit](#participant-limit) below for how the limit
 works.
 
 ![Speechwave session analytics page showing the summary boxes, the reactions
@@ -170,17 +170,17 @@ reactions](/assets/images/screenshot-session-analytics.png){: width="700" }
 
 Your dashboard shows a running summary of your plan's usage for the current
 month: how many **full sessions** you've used (any session longer than 10
-minutes) against your plan's monthly limit, and the most people who can be
+minutes) against your plan's monthly session limit, and the most people who can be
 connected to one of your talks at once. Once you reach your monthly
-full-session limit, you won't be able to start new sessions until the next
+session limit, you won't be able to start new sessions until the next
 month begins.
 
-## Audience limit
+## Participant limit
 
 Your plan sets how many people can be connected to a talk **at once**. The Plan
 usage box on your dashboard shows your number, and the [pricing
 page](https://speechwave.live/pricing) lists the limits for every plan. Paid
-plans have no audience limit.
+plans have no participant limit.
 
 - **It counts people connected right now**, not everyone who has ever opened the
   page. When someone leaves, their place opens up for the next person.

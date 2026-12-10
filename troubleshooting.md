@@ -84,7 +84,7 @@ instead of the reaction buttons.
 - The same browser open in two tabs counts once.
 - Someone whose connection drops keeps their place for 30 seconds, so a phone
   that briefly loses signal doesn't lose its spot.
-- Paid plans have no audience limit. See the [pricing
+- Paid plans have no participant limit. See the [pricing
   page](https://speechwave.live/pricing).
 
 Speechwave doesn't show you this during your talk. To check afterward whether it

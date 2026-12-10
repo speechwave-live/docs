@@ -57,7 +57,7 @@ The one place Speechwave does use a charting library is the **Reactions over tim
 
 At <code>/sessions/:id/compare/:other_id</code>, both sessions load and render side by side. The set of slides shown is the union of slide numbers across both sessions, so a slide that got reactions in one run but not the other still shows up, rather than quietly disappearing from the comparison. The second session has to belong to the same talk as the first. Because the talk is loaded through the signed-in user, that one check also keeps other people's sessions out of the comparison.
 
-## When the audience limit was hit
+## When the participant limit was hit
 
 If a free-plan talk turned someone away during the session, <code>talk_sessions.participant_limit_hit_at</code> holds the time of the first turn-away. The page shows it as a relative time computed on the server ("23 minutes after the session began") plus a clock time in a <code>&lt;time&gt;</code> element. A small colocated hook, <code>.LocalTime</code>, rewrites that element into the viewer's own time zone in the browser. The server-rendered text is labelled UTC, so a visitor without JavaScript still sees a correct time. See [Plans and limits](/dev/explainer/plans-limits.html).
 
