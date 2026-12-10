@@ -24,7 +24,7 @@ One row per conference talk, owned by a user.
   </tbody>
 </table>
 
-The slug is the thread that ties all three actors together: it's in the participant's URL, it's the PubSub topic name, and it's the Channel topic the extension joins. One string, three jobs.
+The slug is the thread that ties all three actors together: it's in the participant's URL, it's the PubSub topic name, and it's the Channel topic the Chrome extension joins. One string, three jobs.
 
 ## talk_sessions
 

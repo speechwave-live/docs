@@ -26,10 +26,11 @@ link cooldown clears is the right move.
 
 ## Why aren't emojis appearing on Google Slides?
 
-If you just installed, updated, or reloaded the extension, refresh any Google
-Slides tabs that were already open. Chrome doesn't load extension updates into
-tabs you already had open, so the reaction overlay won't appear on them until
-you reload the tab. Reconnecting in the popup isn't enough on its own.
+If you just installed, updated, or reloaded the Chrome extension, refresh any
+Google Slides tabs that were already open. Chrome doesn't load extension
+updates into tabs you already had open, so the reaction overlay won't appear on
+them until you reload the tab. Reconnecting in the popup isn't enough on its
+own.
 
 ## Why does the extension say "Connected" but nothing shows on my slides?
 

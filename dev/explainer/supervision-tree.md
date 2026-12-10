@@ -23,7 +23,7 @@ Speechwave.Application (supervisor)
 ├── Speechwave.Accounts.SuspiciousUserReaper (deletes suspicious users)
 ├── SpeechwaveWeb.Endpoint        (HTTP + both WebSocket endpoints)
 ├── Speechwave.ReactionBatcher    (batches reactions to participant pages)
-├── SpeechwaveWeb.Presence        (extension connection tracking)
+├── SpeechwaveWeb.Presence        (Chrome extension connection tracking)
 └── Speechwave.DbBackup           (only in production, once storage is configured)
 </pre></div>
 

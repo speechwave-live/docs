@@ -5,7 +5,7 @@ nav_order: 3
 
 # Speaker dashboard & analytics
 
-Your dashboard is where you manage talks, connect the browser extension, and
+Your dashboard is where you manage talks, connect the Chrome extension, and
 review how your audience reacted after each session.
 
 ## Your talks
@@ -17,7 +17,7 @@ the list to open its panel, which shows:
 
 - **The audience URL**: the link you share with participants, with a button to copy it.
 - **A QR code**: project it on a slide, or download it as a PNG for handouts or a title slide.
-- **The talk slug**: labeled "Slug for browser extension," with its own copy button.
+- **The talk slug**: labeled "Talk slug for the Chrome extension:", with its own copy button.
 
 To delete a talk, select it and use the trash icon next to its name. Deleting a
 talk removes all of its sessions and reactions too, so double-check before
@@ -28,18 +28,18 @@ confirming.
 ## Finding your talk slug
 
 The slug is the last part of your audience URL (`speechwave.live/t/<slug>`),
-and it's the one piece of information the browser extension needs to connect to
-the right talk. Select the talk in your dashboard and look for **"Slug for
-browser extension"** in its panel. Click the copy icon next to it and paste it
+and it's the one piece of information the extension needs to connect to the
+right talk. Select the talk in your dashboard and look for **"Talk slug for the
+Chrome extension:"** in its panel. Click the copy icon next to it and paste it
 straight into the extension.
 
-![Speechwave dashboard talk panel showing the audience URL, QR code, and slug
-for the browser
+![Speechwave dashboard talk panel showing the audience URL, QR code, and talk
+slug for the Chrome
 extension](/assets/images/screenshot-dashboard-talk-panel.png){: width="700" }
 
 ## Finding your API key
 
-Your API key lives on the **Account Settings** page, under **Browser Extension
+Your API key lives on the **Account Settings** page, under **Chrome Extension
 API Key**. It authenticates the extension as you, so paste it in there and keep
 it private. Use the copy button next to the key field to grab it without
 mistyping.
@@ -48,7 +48,7 @@ Regenerating your key immediately invalidates the old one and disconnects any
 extension using it. Paste the new key into the extension before it can
 reconnect. See [troubleshooting](troubleshooting.html) if you have any issues.
 
-![Speechwave Account Settings page showing the Browser Extension API Key
+![Speechwave Account Settings page showing the Chrome Extension API Key
 field](/assets/images/screenshot-account-settings-api-key.png){: width="700" }
 
 ## Extension settings

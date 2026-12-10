@@ -32,7 +32,7 @@ connected](/assets/images/screenshot-extension-popup-setup.png){: width="280" }
 
 Once your key is saved, the popup shows a **Talk Slug** field. Enter the slug
 for the talk you're presenting (find it on your [dashboard](dashboard.html),
-labeled "Slug for browser extension"), then click **Connect**.
+labeled "Talk slug for the Chrome extension:"), then click **Connect**.
 
 The status dot turns green and the text next to it changes from "Disconnected"
 to "Connected" once you're in. The same button turns into **Disconnect** if you

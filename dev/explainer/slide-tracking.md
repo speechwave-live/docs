@@ -7,7 +7,7 @@ nav_order: 6
 
 # Slide tracking
 
-Every reaction gets tagged with a slide number, so a speaker can later see which slide got the biggest reaction. That number comes from a parallel data path, separate from the reaction itself: the extension watches the slide deck, reports changes up to the server, and the server broadcasts the current slide back down to every participant.
+Every reaction gets tagged with a slide number, so a speaker can later see which slide got the biggest reaction. That number comes from a parallel data path, separate from the reaction itself: the Chrome extension watches the slide deck, reports changes up to the server, and the server broadcasts the current slide back down to every participant.
 
 ## The adapter registry
 

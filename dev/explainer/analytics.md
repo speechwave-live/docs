@@ -29,7 +29,7 @@ end
 
 <div class="callout">
   <div class="callout-label">General reactions are stored as slide <code>0</code></div>
-  <p>Session analytics groups general reactions under a "General" label instead of a slide, even though the database stores their slide number as <code>0</code>. They cover reactions recorded before a session started, or any reaction where the extension's adapter couldn't read a slide number at all.</p>
+  <p>Session analytics groups general reactions under a "General" label instead of a slide, even though the database stores their slide number as <code>0</code>. They cover reactions recorded before a session started, or any reaction where the Chrome extension's adapter couldn't read a slide number at all.</p>
 </div>
 
 ## Reacting participants

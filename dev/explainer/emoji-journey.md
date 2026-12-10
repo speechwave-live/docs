@@ -107,7 +107,7 @@ end
       <div class="step-diagram">
         <div class="node dim">Broadcast</div>
         <div class="arrow">→</div>
-        <div class="node active">ReactionChannel → extension</div>
+        <div class="node active">ReactionChannel → Chrome extension</div>
       </div>
       <div class="step-desc">ReactionChannel, joined by the extension, receives the same broadcast and pushes it over the Channel socket. The extension's content script calls <code>spawnEmoji()</code> on the slide.</div>
     </div>

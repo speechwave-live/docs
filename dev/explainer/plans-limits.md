@@ -7,7 +7,7 @@ nav_order: 8
 
 # Plans and limits
 
-Speechwave has three plans, the free plan, the pro plan, and the enterprise plan, and two things they gate: how many participants can be connected to a talk at once, and how many full sessions can be recorded in a month. A separate connection limit caps how many extension connections one account can have open at once.
+Speechwave has three plans, the free plan, the pro plan, and the enterprise plan, and two things they gate: how many participants can be connected to a talk at once, and how many full sessions can be recorded in a month. A separate connection limit caps how many Chrome extension connections one account can have open at once.
 
 <table class="schema-table">
   <thead>

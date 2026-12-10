@@ -31,16 +31,16 @@ code. Add the QR code and/or URL to your first slide and you're ready to go.
 Your audience needs no account and no app. They open the link on their phone
 and they're ready to react.
 
-![Speechwave dashboard talk panel showing the audience URL, QR code, and slug
-for the browser
+![Speechwave dashboard talk panel showing the audience URL, QR code, and talk
+slug for the Chrome
 extension](/assets/images/screenshot-dashboard-talk-panel.png){: width="700" }
 
 ## 4. Connect the Chrome extension
 
 The [Chrome extension](extension.html) is what overlays incoming reactions onto
 your slides while you present. Install it, then enter your API key (found in
-your account settings) and your talk's slug (shown on the dashboard as "Slug
-for browser extension") to connect it to this talk.
+your account settings) and your talk's slug (shown on the dashboard as "Talk
+slug for the Chrome extension:") to connect it to this talk.
 
 ![Speechwave Chrome extension popup prompting for an API key before it's
 connected](/assets/images/screenshot-extension-popup-setup.png){: width="280" }
