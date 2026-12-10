@@ -67,7 +67,7 @@ detected yet. Click **Stop Session** when you're done presenting. Your
 [dashboard](dashboard.html) is where you rename sessions and review their
 analytics afterward.
 
-**Note:** slide-number tracking, and per-slide analytics on your dashboard
+**Note:** slide-number tracking, and the slide breakdown in session analytics
 afterward, require clicking **Present** in Google Slides. If you present
 directly from the editor without clicking Present, the emoji overlay still
 works, but the slide indicator stays on its placeholder and reactions aren't

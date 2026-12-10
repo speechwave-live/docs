@@ -106,17 +106,17 @@ Click **Analytics** next to any session to see how your audience reacted.
 
 At the top, a row of boxes summarizes the session:
 
-- **Total Reactions**: every reaction the audience sent.
+- **Total reactions**: every reaction the audience sent.
 - **Reacting participants**: how many different participants sent at least one reaction.
 - **Top Slide**: the slide that got the most reactions.
-- **Top Reaction**: the emoji your audience sent most often.
+- **Top emoji**: the emoji your audience sent most often.
 
 A box is left out when there's nothing to show. Sessions recorded before
 Speechwave started counting participants, for example, don't have reacting participants.
 
-### Reactions over time
+### Reaction timeline
 
-Below the summary, **Reactions over time** is a bar chart of when the reactions
+Below the summary, the **Reaction timeline** is a bar chart of when the reactions
 arrived. Each bar is a slice of the session, and its height is the number of
 reactions in that slice. The bottom axis shows time since the session started,
 as minutes and seconds. Speechwave picks the slice length for you, from 10
@@ -136,7 +136,7 @@ them, but the hover text always lists every slide.
 Speechwave doesn't know when you changed slides, only when each slide got its
 first reaction. A slide label can therefore sit a little after the moment you
 actually showed the slide, and a slide that never got a reaction has no label.
-Reactions with no slide number, the "General" group, don't get a label either.
+General reactions, the ones with no slide number, don't get a label either.
 
 ### Slide by slide
 
@@ -162,8 +162,8 @@ the clock time is shown in your own time zone. Nothing appears if nobody was
 turned away. See [Participant limit](#participant-limit) below for how the limit
 works.
 
-![Speechwave session analytics page showing the summary boxes, the reactions
-over time chart, and a slide-by-slide breakdown of
+![Speechwave session analytics page showing the summary boxes, the reaction
+timeline, and a slide-by-slide breakdown of
 reactions](/assets/images/screenshot-session-analytics.png){: width="700" }
 
 ## Plan usage

@@ -28,22 +28,22 @@ end
 <code>SessionAnalyticsLive</code> groups the results by slide number and renders a bar per slide using plain Tailwind classes. Each bar's height is relative to that slide's own maximum count, so a slide with fewer total reactions still shows a readable shape rather than a flat line next to a busier one.
 
 <div class="callout">
-  <div class="callout-label">Slide 0 means "General"</div>
-  <p>Reactions with a slide number of 0 render under a "General" label instead of "Slide 0". That covers reactions recorded before a session started, or any reaction where the extension's adapter couldn't read a slide number at all.</p>
+  <div class="callout-label">General reactions are stored as slide <code>0</code></div>
+  <p>Session analytics groups general reactions under a "General" label instead of a slide, even though the database stores their slide number as <code>0</code>. They cover reactions recorded before a session started, or any reaction where the extension's adapter couldn't read a slide number at all.</p>
 </div>
 
-## People counts
+## Reacting participants
 
-Each reaction stores a participant key: a one-way hash of the session and the browser's anonymous UUID, never the UUID itself. <code>Reactions.count_audience/1</code> counts the distinct hashes for the session summary, and <code>Reactions.slide_audience_counts/1</code> does the same per slide, so each slide heading can say "3 people". Reactions sent before the browser's UUID arrived have no participant key and aren't counted as people. Nothing in the analytics data can be linked to a person across sessions.
+Each reaction stores a participant key: a one-way hash of the session and the browser's anonymous UUID, never the UUID itself. <code>Reactions.count_reacting_participants/1</code> counts the distinct hashes for the session summary, returning <code>nil</code> when no reaction has a participant key, and <code>Reactions.slide_reacting_participant_counts/1</code> does the same per slide, so each slide heading can say "3 participants". Reactions sent before the browser's UUID arrived have no participant key and don't count toward reacting participants. Nothing in the analytics data can be linked to a person across sessions.
 
 ## The reaction timeline
 
-The one place Speechwave does use a charting library is the **Reactions over time** chart, because bucketed time series with labels are easier to describe than to hand-draw as SVG. <code>Reactions.timeline/1</code> does the work in SQL, so the browser never receives individual reactions:
+The one place Speechwave does use a charting library is the **Reaction timeline**, because bucketed time series with labels are easier to describe than to hand-draw as SVG. <code>Reactions.timeline/1</code> does the work in SQL, so the browser never receives individual reactions:
 
 - Each reaction's offset from the session start is computed in the query, and clamped at zero so a reaction stamped just before the start doesn't produce a negative bucket.
 - The bucket size comes from <code>Reactions.Timeline.bucket_seconds/1</code>, which picks the smallest of 10, 15, 30, 60, 120, 300, or 600 seconds that keeps the chart at 60 bars or fewer.
 - The axis ends at the last reaction, never past the session's <code>ended_at</code>, so a session that was closed hours after its last reaction doesn't stretch the chart.
-- The first reaction on each slide marks where that slide starts. The extension can't tell the server when a slide changed, only the slide number attached to each reaction, so the marker is the earliest reaction for that slide. Slide 0 ("General") gets none.
+- The first reaction on each slide marks where that slide starts. The extension can't tell the server when a slide changed, only the slide number attached to each reaction, so the marker is the earliest reaction for that slide. General reactions get none.
 - The result is plain integers: bucket size, one count per bucket, the peak, and the slide starts. It contains no audience data.
 
 <code>SessionAnalyticsLive</code> passes that map to the page as JSON in a <code>data-timeline</code> attribute. A colocated hook, <code>.ReactionTimeline</code>, builds the chart with [ECharts](https://echarts.apache.org) and the SVG renderer, and redraws it with a <code>ResizeObserver</code> when the container changes size. The container also carries an <code>aria-label</code> summary, such as the total and the busiest moment, for screen readers.
