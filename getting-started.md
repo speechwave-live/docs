@@ -17,8 +17,8 @@ created automatically the first time you sign in.
 ## 2. Create a talk
 
 From your dashboard, use the "Create a Talk" form and enter a title. Speechwave
-generates a URL slug for you automatically, and you can edit it if you'd like
-something more memorable. Your talk gets its own audience link:
+generates a talk slug for you automatically, and you can edit it if you'd like
+something more memorable. The slug becomes the end of your talk URL:
 `https://speechwave.live/t/<slug>`.
 
 ![Speechwave dashboard showing the Create a Talk form and a list of
@@ -26,12 +26,12 @@ talks](/assets/images/screenshot-dashboard-talk-list.png){: width="700" }
 
 ## 3. Share with your audience
 
-Select your talk in the dashboard to see the URL for your audience and a QR
-code. Add the QR code and/or URL to your first slide and you're ready to go.
-Your audience needs no account and no app. They open the link on their phone
-and they're ready to react.
+Select your talk in the dashboard to see your talk URL and a QR code. Add the
+QR code and/or URL to your first slide and you're ready to go. Your audience
+needs no account and no app. They open the link on their phone and they're
+ready to react.
 
-![Speechwave dashboard talk panel showing the audience URL, QR code, and talk
+![Speechwave dashboard talk panel showing the talk URL, QR code, and talk
 slug for the Chrome
 extension](/assets/images/screenshot-dashboard-talk-panel.png){: width="700" }
 

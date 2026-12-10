@@ -11,11 +11,11 @@ review how your audience reacted after each session.
 ## Your talks
 
 The dashboard lists every talk you've created, with a form at the top for
-adding a new one. Just give it a title and Speechwave generates a URL slug (you
+adding a new one. Just give it a title and Speechwave generates a talk slug (you
 can edit the slug if you'd like something more memorable). Select a talk from
 the list to open its panel, which shows:
 
-- **The audience URL**: the link you share with participants, with a button to copy it.
+- **The talk URL**: the link you share with participants, labeled "URL for your audience:", with a button to copy it.
 - **A QR code**: project it on a slide, or download it as a PNG for handouts or a title slide.
 - **The talk slug**: labeled "Talk slug for the Chrome extension:", with its own copy button.
 
@@ -27,13 +27,13 @@ confirming.
 
 ## Finding your talk slug
 
-The slug is the last part of your audience URL (`speechwave.live/t/<slug>`),
+The talk slug is the last part of your talk URL (`speechwave.live/t/<slug>`),
 and it's the one piece of information the extension needs to connect to the
 right talk. Select the talk in your dashboard and look for **"Talk slug for the
 Chrome extension:"** in its panel. Click the copy icon next to it and paste it
 straight into the extension.
 
-![Speechwave dashboard talk panel showing the audience URL, QR code, and talk
+![Speechwave dashboard talk panel showing the talk URL, QR code, and talk
 slug for the Chrome
 extension](/assets/images/screenshot-dashboard-talk-panel.png){: width="700" }
 

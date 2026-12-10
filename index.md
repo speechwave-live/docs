@@ -15,7 +15,7 @@ your talk.
 Speechwave has three parts that work together.
 
 **Participant page**
-Your audience opens your talk's link
+Your audience opens your talk URL
 (`https://speechwave.live/t/<your-talk-slug>`) on their phone, or scans a QR
 code you display on screen. There's nothing to install and no account to
 create. They just open the page and start tapping emoji.
@@ -24,8 +24,8 @@ create. They just open the page and start tapping emoji.
 of emoji to tap](/assets/images/screenshot-participant-page.png){: width="320" }
 
 **Speaker dashboard & analytics**
-This is where you manage your talks. Create a talk to get a QR code and link to
-share with your audience, then find the talk slug and API key you'll need to
+This is where you manage your talks. Create a talk to get a QR code and talk URL
+to share with your audience, then find the talk slug and API key you'll need to
 connect the Chrome extension. After you present, come back here to review your
 session analytics. See [Speaker dashboard & analytics](dashboard.html).
 

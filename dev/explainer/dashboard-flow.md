@@ -13,7 +13,7 @@ Reaching <code>/dashboard</code> requires a signed-in user, using the same sign-
 
 ## Creating a talk
 
-A speaker enters a title, and the slug auto-generates from it. The talk is scoped to the signed-in user through <code>Talks.create_talk(scope, attrs)</code>, which sets the owning user id from the current scope rather than from anything client-supplied, the same Scope pattern covered in [Authentication](/dev/explainer/authentication.html).
+A speaker enters a title, and the talk slug auto-generates from it. The talk is scoped to the signed-in user through <code>Talks.create_talk(scope, attrs)</code>, which sets the owning user id from the current scope rather than from anything client-supplied, the same Scope pattern covered in [Authentication](/dev/explainer/authentication.html).
 
 ## Getting a QR code
 
