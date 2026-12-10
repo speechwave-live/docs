@@ -188,9 +188,9 @@ plans have no participant limit.
 - **A dropped connection keeps its place for 30 seconds.** If a phone loses its
   signal for a moment and reconnects, that person doesn't lose their spot to
   someone else.
-- **When a talk is full,** a new participant sees a "This talk is full" message with
-  a **Try again** button instead of the reaction buttons, and they don't see the
-  reaction stream. Pressing the button reloads the page and gets them in if a
+- **When a talk is full,** a new participant sees a "This talk has reached its
+  participant limit" message with a **Try again** button instead of the
+  reaction buttons, and they don't see the reaction stream. Pressing the button reloads the page and gets them in if a
   place has opened up.
 
 Speechwave never tells you about this during your talk. Nothing appears on your

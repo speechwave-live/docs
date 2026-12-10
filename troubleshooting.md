@@ -71,12 +71,12 @@ A few different messages can show up here, each with its own fix:
 - **"Please confirm your email before using the extension"**: confirm your
   email using the link Speechwave sent you, then reconnect.
 
-## Why does someone in my audience see "This talk is full"?
+## Why does someone in my audience see "This talk has reached its participant limit"?
 
 On the free plan, only a limited number of people can be connected to a talk at
 once. Your [dashboard](dashboard.html#plan-usage) shows your number. When a talk
-is full, a new participant sees "This talk is full" and a **Try again** button
-instead of the reaction buttons.
+is full, a new participant sees "This talk has reached its participant limit"
+and a **Try again** button instead of the reaction buttons.
 
 - The limit counts people connected right now. As soon as someone closes the
   page, their place opens up, and **Try again** reloads the page and lets the

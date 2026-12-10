@@ -33,7 +33,7 @@ Paid plan accounts share the same unlimited treatment on both of these, so if yo
 
 ## Where each limit is enforced
 
-The **participant limit** is checked when a participant opens the participant page, not when the speaker's extension connects. Once the participant's browser has sent its anonymous UUID, <code>TalkLive</code> asks <code>AudienceSlots.claim/4</code> for a place. If the talk is full, the participant gets a "This talk is full" panel with a **Try again** link, is never subscribed to the reaction stream, and their <code>react</code> events are ignored. Paid plans skip the check entirely and never call <code>AudienceSlots</code>.
+The **participant limit** is checked when a participant opens the participant page, not when the speaker's extension connects. Once the participant's browser has sent its anonymous UUID, <code>TalkLive</code> asks <code>AudienceSlots.claim/4</code> for a place. If the talk is full, the participant gets a "This talk has reached its participant limit" panel with a **Try again** link, is never subscribed to the reaction stream, and their <code>react</code> events are ignored. Paid plans skip the check entirely and never call <code>AudienceSlots</code>.
 
 <code>AudienceSlots</code> is a small GenServer that owns the places:
 
