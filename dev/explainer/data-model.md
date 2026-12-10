@@ -46,7 +46,7 @@ See [Sessions](/dev/explainer/talk-sessions.html) for how sessions get started a
 
 ## reactions
 
-One row per emoji tap, but only while a session is recording.
+One row per reaction, but only while a session is recording.
 
 <table class="schema-table">
   <thead>

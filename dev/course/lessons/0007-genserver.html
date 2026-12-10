@@ -295,7 +295,7 @@ end</code></pre>
   <label><input type="radio" name="q1" value="b" onclick="checkAnswer('q1','c')"> ETS tables persist to disk, GenServer state doesn't</label>
   <label><input type="radio" name="q1" value="c" onclick="checkAnswer('q1','c')"> ETS can be read directly from any process without going through the GenServer's message queue, which is faster for a hot path</label>
   <label><input type="radio" name="q1" value="d" onclick="checkAnswer('q1','c')"> GenServer state is limited to 1MB of data</label>
-  <div class="feedback correct" id="q1-correct">Right. If <code>allow?/1</code> had to send a message to the GenServer and wait for a reply, every emoji tap would queue behind every other tap. With a <code>:public</code> ETS table, each LiveView process reads and writes directly, with no bottleneck. The GenServer only exists to own the table (so it's created on startup and recreated if the process restarts).</div>
+  <div class="feedback correct" id="q1-correct">Right. If <code>allow?/1</code> had to send a message to the GenServer and wait for a reply, every reaction would queue behind all the others. With a <code>:public</code> ETS table, each LiveView process reads and writes directly, with no bottleneck. The GenServer only exists to own the table (so it's created on startup and recreated if the process restarts).</div>
   <div class="feedback wrong" id="q1-wrong">GenServer state can hold any Elixir term and has no size limit. ETS doesn't persist to disk (it's in-memory). The key difference is about <em>how</em> the data is accessed. Think about what happens when many LiveView processes need to check the rate limit simultaneously. Try again.</div>
 </div>
 

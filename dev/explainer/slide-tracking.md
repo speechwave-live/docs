@@ -7,7 +7,7 @@ nav_order: 6
 
 # Slide tracking
 
-Every reaction gets tagged with a slide number, so a speaker can later see which slide got the biggest reaction. That number comes from a parallel data path, separate from the emoji tap itself: the extension watches the slide deck, reports changes up to the server, and the server broadcasts the current slide back down to every participant.
+Every reaction gets tagged with a slide number, so a speaker can later see which slide got the biggest reaction. That number comes from a parallel data path, separate from the reaction itself: the extension watches the slide deck, reports changes up to the server, and the server broadcasts the current slide back down to every participant.
 
 ## The adapter registry
 
@@ -63,7 +63,7 @@ def handle_in("slide_changed", %{"slide" => slide}, socket)
 end
 </pre></div>
 
-Slide <code>0</code> is the sentinel for unknown/general, and it's broadcast just like any other slide number. This matters because <code>getSlide()</code> reports <code>0</code> whenever the accessibility element isn't present — not just before presenting starts, but also if the speaker leaves Slideshow mode mid-session (back to the editor, or switching windows). Broadcasting <code>0</code> in that case resets every participant's <code>current_slide</code> back to the general pool, so reactions sent while nothing is actually being presented don't get misattributed to whatever slide was on screen last. A second clause still rejects non-integer or negative payloads without broadcasting. <code>TalkLive</code> subscribes to the <code>slides:#{slug}</code> topic (see the mount walkthrough in [Emoji journey](/dev/explainer/emoji-journey.html)) and updates its <code>current_slide</code> assign, so the next reaction tap carries the right slide number. There's a small, natural lag between a slide change and the first reaction tagged with it, which is expected given the polling interval.
+Slide <code>0</code> is the sentinel for unknown/general, and it's broadcast just like any other slide number. This matters because <code>getSlide()</code> reports <code>0</code> whenever the accessibility element isn't present — not just before presenting starts, but also if the speaker leaves Slideshow mode mid-session (back to the editor, or switching windows). Broadcasting <code>0</code> in that case resets every participant's <code>current_slide</code> back to the general pool, so reactions sent while nothing is actually being presented don't get misattributed to whatever slide was on screen last. A second clause still rejects non-integer or negative payloads without broadcasting. <code>TalkLive</code> subscribes to the <code>slides:#{slug}</code> topic (see the mount walkthrough in [Emoji journey](/dev/explainer/emoji-journey.html)) and updates its <code>current_slide</code> assign, so the next reaction carries the right slide number. There's a small, natural lag between a slide change and the first reaction tagged with it, which is expected given the polling interval.
 
 ## Where the code lives
 

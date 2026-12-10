@@ -11,7 +11,7 @@ Speechwave is built in the open. This section is for anyone who wants to see how
 
 ## Codebase explainer
 
-A guided tour of how Speechwave is put together: the data model, authentication, the emoji journey from a phone tap to a slide overlay, WebSockets, and the infrastructure that keeps it running.
+A guided tour of how Speechwave is put together: the data model, authentication, the emoji journey from a participant's phone to the reaction overlay on the speaker's slides, WebSockets, and the infrastructure that keeps it running.
 
 [Read the codebase explainer](/dev/explainer/index.html)
 

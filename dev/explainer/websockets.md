@@ -97,7 +97,7 @@ defmodule Speechwave.RateLimiter do
 end
 </pre></div>
 
-Each browser tab gets its own bucket, keyed by its connection id. Taps inside a short cooldown window are silently dropped; the button's client-side disabled state and countdown are the only UX signal, but the real enforcement happens here, server-side.
+Each browser tab gets its own bucket, keyed by its connection id. Reactions inside a short cooldown window are silently dropped; the button's client-side disabled state and countdown are the only UX signal, but the real enforcement happens here, server-side.
 
 <div class="callout">
   <div class="callout-label">Why ETS and not the GenServer directly?</div>

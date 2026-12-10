@@ -49,16 +49,16 @@ end
 
 <code>connected?(socket)</code> is false on the first render and true once the socket upgrades, so subscribing only when connected avoids subscribing twice. The owner's plan decides what happens next. On a plan with no participant limit the participant starts with a place (<code>place: :held</code>) and subscribes right away. On a limited plan the participant starts <code>:pending</code> and subscribes to nothing until the browser sends its anonymous UUID and <code>ParticipantPlaces</code> grants a place. A participant who is turned away sees a "This talk has reached its participant limit" panel, gets no reactions, and can't react. See [Plans and limits](/dev/explainer/plans-limits.html). Two PubSub topics get subscribed once a place is held: <code>reactions:#{slug}</code>, which this chapter is about, and <code>slides:#{slug}</code>, covered in [Slide tracking](/dev/explainer/slide-tracking.html). An unknown slug redirects home instead of erroring. And <code>connection_id: socket.id</code> gets set once here, then used throughout as the rate limiter's bucket key.
 
-## The tap to emoji flow
+## The reaction flow
 
 <div class="stepper">
   <div class="stepper-header">
-    <div class="stepper-title">Tap to emoji walkthrough</div>
+    <div class="stepper-title">Reaction walkthrough</div>
     <div class="stepper-dots"></div>
   </div>
   <div class="stepper-body">
     <div class="stepper-step active">
-      <div class="step-title">1. Tap</div>
+      <div class="step-title">1. React</div>
       <div class="step-diagram">
         <div class="node active">Participant's phone</div>
         <div class="arrow">→</div>
@@ -69,11 +69,11 @@ end
     <div class="stepper-step">
       <div class="step-title">2. Rate limit check</div>
       <div class="step-diagram">
-        <div class="node dim">Tap received</div>
+        <div class="node dim">Reaction received</div>
         <div class="arrow">→</div>
         <div class="node active">RateLimiter.allow?</div>
       </div>
-      <div class="step-desc">If the tap falls inside the cooldown window, it's silently dropped. No error is shown; the client-side disabled button is the only signal. See [WebSockets](/dev/explainer/websockets.html) for how the cooldown is enforced.</div>
+      <div class="step-desc">If the reaction falls inside the cooldown window, it's silently dropped. No error is shown; the client-side disabled button is the only signal. See [WebSockets](/dev/explainer/websockets.html) for how the cooldown is enforced.</div>
     </div>
     <div class="stepper-step">
       <div class="step-title">3. Persist, if a session is active</div>
@@ -82,7 +82,7 @@ end
         <div class="arrow">→</div>
         <div class="node active">Reactions.create_reaction</div>
       </div>
-      <div class="step-desc">If a session is currently recording, the reaction is stored with its slide number. If not, the tap still gets broadcast live, it just isn't saved for analytics later.</div>
+      <div class="step-desc">If a session is currently recording, the reaction is stored with its slide number. If not, the reaction still gets broadcast live, it just isn't saved for analytics later.</div>
     </div>
     <div class="stepper-step">
       <div class="step-title">4. Broadcast</div>

@@ -8,7 +8,7 @@ has_toc: false
 
 # Codebase explainer
 
-A guided tour through how Speechwave is built, chapter by chapter. Each chapter stands on its own, but reading in order tells the story from a phone tap to a slide overlay and everything that keeps it running.
+A guided tour through how Speechwave is built, chapter by chapter. Each chapter stands on its own, but reading in order tells the story from a participant's phone to the reaction overlay on the speaker's slides, and everything that keeps it running.
 
 1. [Overview](/dev/explainer/overview.html)
 2. [Data model](/dev/explainer/data-model.html)

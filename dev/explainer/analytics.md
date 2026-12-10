@@ -29,7 +29,7 @@ end
 
 <div class="callout">
   <div class="callout-label">Slide 0 means "General"</div>
-  <p>Reactions with a slide number of 0 render under a "General" label instead of "Slide 0". That covers taps recorded before a session started, or any tap where the extension's adapter couldn't read a slide number at all.</p>
+  <p>Reactions with a slide number of 0 render under a "General" label instead of "Slide 0". That covers reactions recorded before a session started, or any reaction where the extension's adapter couldn't read a slide number at all.</p>
 </div>
 
 ## People counts
