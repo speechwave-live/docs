@@ -153,7 +153,7 @@ next to the other. That's a quick way to see how a reworked section of your
 talk performed against an earlier run. Only sessions of the same talk can be
 compared.
 
-### When your audience hit the limit
+### When your audience hit the participant limit
 
 If the free plan's participant limit turned someone away during the session, the
 page says so: **"Participant limit reached 23 minutes after the session began
@@ -195,7 +195,7 @@ plans have no participant limit.
 
 Speechwave never tells you about this during your talk. Nothing appears on your
 slides or in the extension, so you can stay focused on presenting. Afterward, the
-[session analytics](#when-your-audience-hit-the-limit) page shows if and when
+[session analytics](#when-your-audience-hit-the-participant-limit) page shows if and when
 the limit was reached.
 
 Separately, the extension allows up to three connections per account at once,

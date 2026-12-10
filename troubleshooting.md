@@ -89,7 +89,7 @@ instead of the reaction buttons.
 
 Speechwave doesn't show you this during your talk. To check afterward whether it
 happened, open the session's [analytics
-page](dashboard.html#when-your-audience-hit-the-limit).
+page](dashboard.html#when-your-audience-hit-the-participant-limit).
 
 ## Why is every reaction showing up twice on my slides?
 
