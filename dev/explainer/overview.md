@@ -78,7 +78,7 @@ lib/speechwave/                     core domain logic, no web concerns
 
 lib/speechwave_web/
   live/
-    talk_live.ex                    the attendee's page
+    talk_live.ex                    the participant page
     dashboard_live.ex               the speaker's talk list
     session_analytics_live.ex       post-talk engagement review
   channels/

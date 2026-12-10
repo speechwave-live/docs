@@ -9,7 +9,7 @@ nav_order: 4
 
 This is the core loop of the whole product: a participant taps an emoji on their phone, and a second later it's animating on the speaker's slide. Here's how that trip actually works, from the moment the page loads to the moment it lands on Google Slides.
 
-## How the attendee's page gets wired up
+## How the participant page gets wired up
 
 When a participant opens <code>/t/my-talk</code>, <code>TalkLive.mount/3</code> runs twice: once for the initial HTTP render, and again once the WebSocket connects.
 

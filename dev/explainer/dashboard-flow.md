@@ -17,7 +17,7 @@ A speaker enters a title, and the slug auto-generates from it. The talk is scope
 
 ## Getting a QR code
 
-Each talk gets a QR code, meant for display on the speaker's first slide so participants can scan it and land straight on the talk's page. The <code>QRCode</code> module wraps the <code>EQRCode</code> library to produce a PNG encoded as a base64 data URI, ready to drop into an <code>&lt;img&gt;</code> tag or offer as a download.
+Each talk gets a QR code, meant for display on the speaker's first slide so participants can scan it and land straight on the participant page. The <code>QRCode</code> module wraps the <code>EQRCode</code> library to produce a PNG encoded as a base64 data URI, ready to drop into an <code>&lt;img&gt;</code> tag or offer as a download.
 
 <div class="code-block"><span class="label">qr_code.ex</span><pre>
 url = SpeechwaveWeb.Endpoint.url() <> "/t/#{talk.slug}"

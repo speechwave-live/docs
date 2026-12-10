@@ -11,7 +11,7 @@ Two separate WebSocket connections power Speechwave, and they don't know about e
 
 ## The LiveView socket (/live)
 
-This one powers the attendee's page and is managed entirely by Phoenix LiveView. It handles <code>phx-click</code> events going up, <code>push_event</code> going down, and the diff-based page sync that makes LiveView feel instant without a page reload.
+This one powers the participant page and is managed entirely by Phoenix LiveView. It handles <code>phx-click</code> events going up, <code>push_event</code> going down, and the diff-based page sync that makes LiveView feel instant without a page reload.
 
 <div class="code-block"><span class="label">endpoint.ex</span><pre>
 socket "/live", Phoenix.LiveView.Socket,
