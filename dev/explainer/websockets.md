@@ -61,7 +61,7 @@ Four checks run in order, and each one has a specific failure reason:
   <tbody>
     <tr><td class="field">not_found</td><td>The slug doesn't match any talk</td></tr>
     <tr><td class="field">unauthorized</td><td>The API key doesn't resolve, or resolves to a user who doesn't own this talk</td></tr>
-    <tr><td class="field">capacity_reached</td><td>This account already has three extension connections open at once, counted live via Presence across all of its talks. It is an account-sharing guardrail, not a participant limit. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a> for how limits work.</td></tr>
+    <tr><td class="field">capacity_reached</td><td>This account already has three extension connections open at once, counted live via Presence across all of its talks. This is the connection limit, not a participant limit. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a> for how limits work.</td></tr>
   </tbody>
 </table>
 
@@ -113,7 +113,7 @@ Each browser tab gets its own reaction cooldown, keyed by its connection id. A r
 
 <div class="callout">
   <div class="callout-label">Connection count via Presence</div>
-  <p>The join-time check above is backed by <code>Presence.track/3</code>, called once a join succeeds. Each connection registers itself under <code>speakers:&lt;user id&gt;</code>, and Presence removes the entry automatically when the channel process exits. That makes <code>Presence.list("speakers:#{user.id}") |> map_size()</code> an accurate count of that user's open connections. The check and the tracking aren't atomic, so two joins in the same instant can both pass, which is fine for a soft guardrail. The participant limit is separate, enforced by <code>ParticipantPlaces</code>. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a>.</p>
+  <p>The join-time check above is backed by <code>Presence.track/3</code>, called once a join succeeds. Each connection registers itself under <code>speakers:&lt;user id&gt;</code>, and Presence removes the entry automatically when the channel process exits. That makes <code>Presence.list("speakers:#{user.id}") |> map_size()</code> an accurate count of that user's open connections. The check and the tracking aren't atomic, so two joins in the same instant can both pass, which is fine for the connection limit, a soft limit. The participant limit is separate, enforced by <code>ParticipantPlaces</code>. See <a href="/dev/explainer/plans-limits.html">Plans and limits</a>.</p>
 </div>
 
 The emoji buttons also show the reaction cooldown on the client, a disabled state plus a visible countdown, but that's UX polish. The ETS check above is the actual enforcement.

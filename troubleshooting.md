@@ -69,8 +69,6 @@ A few different messages can show up here, each with its own fix:
   again. Older versions of the extension show this as **"Talk is at capacity"**,
   but it doesn't mean your audience is full. Your audience's limit is separate
   (see below).
-- **"Please confirm your email before using the extension"**: confirm your
-  email using the link Speechwave sent you, then reconnect.
 
 ## Why does someone in my audience see "This talk has reached its participant limit"?
 
