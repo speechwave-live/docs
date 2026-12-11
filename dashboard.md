@@ -15,9 +15,12 @@ adding a new one. Just give it a title and Speechwave generates a talk slug (you
 can edit the slug if you'd like something more memorable). Select a talk from
 the list to open its panel, which shows:
 
-- **The talk URL**: the link you share with participants, labeled "URL for your audience:", with a button to copy it.
-- **A QR code**: project it on a slide, or download it as a PNG for handouts or a title slide.
-- **The talk slug**: labeled "Talk slug for the Chrome extension:", with its own copy button.
+- **The talk URL**: the link you share with participants, labeled "URL for your
+  audience:", with a button to copy it.
+- **A QR code**: project it on a slide, or download it as a PNG for handouts or
+  a title slide.
+- **The talk slug**: labeled "Talk slug for the Chrome extension:", with its own
+  copy button.
 
 To delete a talk, select it and use the trash icon next to its name. Deleting a
 talk removes all of its sessions and reactions too, so double-check before

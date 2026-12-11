@@ -18,7 +18,7 @@ created automatically the first time you sign in.
 
 From your dashboard, use the "Create a Talk" form and enter a title. Speechwave
 generates a talk slug for you automatically, and you can edit it if you'd like
-something more memorable. The slug becomes the end of your talk URL:
+something more memorable. Your talk gets its own talk URL, ending in the slug:
 `https://speechwave.live/t/<slug>`.
 
 ![Speechwave dashboard showing the Create a Talk form and a list of
