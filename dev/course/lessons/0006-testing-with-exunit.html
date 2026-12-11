@@ -101,7 +101,7 @@
 
 <h2>Anatomy of a test file</h2>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/test/speechwave/reactions_test.exs">test/speechwave/reactions_test.exs</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/test/speechwave/reactions_test.exs">test/speechwave/reactions_test.exs</a></p>
 <pre><code>defmodule Speechwave.ReactionsTest do
   use Speechwave.DataCase                         # 1. Base case
 
@@ -147,7 +147,7 @@ end</code></pre>
 
 <p>Speechwave uses fixture modules instead of a factory library. They work like simple factory functions:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/test/support/fixtures/accounts_fixtures.ex#L17-L24">test/support/fixtures/accounts_fixtures.ex:17-24</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/test/support/fixtures/accounts_fixtures.ex#L17-L24">test/support/fixtures/accounts_fixtures.ex:17-24</a></p>
 <pre><code>def user_fixture(attrs \\ %{}) do
   {:ok, user} =
     attrs
@@ -184,7 +184,7 @@ end</code></pre>
 
 <p>You can also reference setup functions by name:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/test/speechwave_web/live/dashboard_live_test.exs#L10-L12">test/speechwave_web/live/dashboard_live_test.exs:10-12</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/test/speechwave_web/live/dashboard_live_test.exs#L10-L13">test/speechwave_web/live/dashboard_live_test.exs:10-13</a></p>
 <pre><code>setup %{conn: conn} do
   user = user_fixture()
   %{conn: sign_in_user(conn, user), user: user}
@@ -236,7 +236,7 @@ end</code></pre>
 
 <p>The most powerful ExUnit pattern. When you write <code>assert</code> with <code>=</code>, it's a pattern match. It asserts the match succeeds <em>and</em> binds variables for further assertions:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/test/speechwave/talks_test.exs#L48-L52">test/speechwave/talks_test.exs:48-52</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/test/speechwave/talks_test.exs#L50-L58">test/speechwave/talks_test.exs:50-58</a></p>
 <pre><code>assert {:ok, talk} =
          Talks.create_talk(scope(user), %{
            title: "Elixir for Rubyists",
@@ -244,6 +244,7 @@ end</code></pre>
          })
 
 assert talk.title == "Elixir for Rubyists"
+assert talk.slug == "elixir-for-rubyists"
 assert talk.user_id == user.id</code></pre>
 
 <p>The first <code>assert</code> does two things: confirms the function returned <code>{:ok, _}</code> (not <code>{:error, _}</code>), and binds <code>talk</code> so the next assertions can inspect it.</p>
@@ -254,13 +255,13 @@ assert talk.user_id == user.id</code></pre>
 
 <h3>Testing for expected failures</h3>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/test/speechwave/talks_test.exs#L62-L63">test/speechwave/talks_test.exs:62-63</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/test/speechwave/talks_test.exs#L64-L65">test/speechwave/talks_test.exs:64-65</a></p>
 <pre><code>assert {:error, cs} = Talks.create_talk(scope(user), %{title: "Talk 2", slug: "my-talk"})
 assert "has already been taken" in errors_on(cs).slug</code></pre>
 
 <p>Pattern match on <code>{:error, cs}</code> to confirm it failed, then use <code>errors_on/1</code> (from <code>DataCase</code>) to check the specific validation message.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/test/speechwave/talks_test.exs#L91-L93">test/speechwave/talks_test.exs:91-93</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/test/speechwave/talks_test.exs#L93-L95">test/speechwave/talks_test.exs:93-95</a></p>
 <pre><code>assert_raise Ecto.NoResultsError, fn ->
   Talks.get_talk!(scope(user_b), talk.id)
 end</code></pre>
@@ -273,7 +274,7 @@ end</code></pre>
 
 <h3>Mounting a LiveView</h3>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/test/speechwave_web/live/dashboard_live_test.exs#L22-L24">test/speechwave_web/live/dashboard_live_test.exs:22-24</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/test/speechwave_web/live/dashboard_live_test.exs#L21-L24">test/speechwave_web/live/dashboard_live_test.exs:21-24</a></p>
 <pre><code>test "renders new talk form", %{conn: conn} do
   {:ok, view, _html} = live(conn, "/dashboard")
   assert has_element?(view, "#talk-form")
@@ -302,7 +303,7 @@ end</code></pre>
 
 <p>Here's a complete interaction: creating a talk.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/test/speechwave_web/live/dashboard_live_test.exs#L36-L46">test/speechwave_web/live/dashboard_live_test.exs:36-46</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/test/speechwave_web/live/dashboard_live_test.exs#L50-L60">test/speechwave_web/live/dashboard_live_test.exs:50-60</a></p>
 <pre><code>test "creates talk, shows banner, and selects talk with QR code", %{conn: conn} do
   {:ok, view, _html} = live(conn, "/dashboard")
 
@@ -319,7 +320,7 @@ end</code></pre>
 
 <h3>Clicking specific elements</h3>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/test/speechwave_web/live/dashboard_live_test.exs#L82">test/speechwave_web/live/dashboard_live_test.exs:82</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/test/speechwave_web/live/dashboard_live_test.exs#L80">test/speechwave_web/live/dashboard_live_test.exs:80</a></p>
 <pre><code>view |> element("#talk-list button", "Prime Talk") |> render_click()</code></pre>
 
 <p><code>element(view, selector, text_filter)</code> finds a DOM element matching the CSS selector <em>and</em> containing the given text. Then <code>render_click()</code> simulates clicking it.</p>
@@ -338,18 +339,21 @@ end</code></pre>
 
 <p>The TalkLive tests verify real-time behavior by subscribing to PubSub from the test process:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/main/test/speechwave_web/live/talk_live_test.exs#L29-L36">test/speechwave_web/live/talk_live_test.exs:29-36</a></p>
-<pre><code>test "react event broadcasts via Endpoint", %{conn: conn, talk: talk} do
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/test/speechwave_web/live/talk_live_test.exs#L53-L64">test/speechwave_web/live/talk_live_test.exs:53-64</a></p>
+<pre><code>test "react event broadcasts via Endpoint when Reaction cooldown allows", %{
+  conn: conn,
+  talk: talk
+} do
   {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
+  send_participant_key(view)
   Phoenix.PubSub.subscribe(Speechwave.PubSub, "reactions:#{talk.slug}")
 
   render_click(view, "react", %{"emoji" => "❤️"})
 
-  assert_receive %Phoenix.Socket.Broadcast{
-    event: "new_reaction",
-    payload: %{emoji: "❤️"}
-  }, 500
+  assert_receive %Phoenix.Socket.Broadcast{event: "new_reaction", payload: %{emoji: "❤️"}}, 500
 end</code></pre>
+
+<p><code>send_participant_key/1</code> is a helper in the same test file. It sends the <code>"participant_key"</code> event that a real browser sends as soon as the page mounts. On a limited plan, that event is what claims the participant a place, and without a place TalkLive drops the <code>"react"</code> event.</p>
 
 <p>The test subscribes to the same PubSub topic, triggers the event, then <code>assert_receive</code> checks that the broadcast arrived within 500ms. The opposite, <code>refute_receive</code>, verifies a message was <em>not</em> sent (used for the reaction cooldown test).</p>
 
