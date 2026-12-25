@@ -84,7 +84,7 @@ email |> String.downcase() |> String.trim()</code></pre>
 
 <p>The simplest pipe chains: pure data in, transformed data out.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/talks.ex#L173-L179">lib/speechwave/talks.ex:173-179</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/talks.ex#L180-L186">lib/speechwave/talks.ex:180-186</a></p>
 <pre><code>def generate_slug(title) do
   title
   |> String.downcase()
@@ -109,7 +109,7 @@ end</code></pre>
 
 <p>Another example: generating an API key.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/accounts.ex#L56">lib/speechwave/accounts.ex:56</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/accounts.ex#L56">lib/speechwave/accounts.ex:56</a></p>
 <pre><code>new_key = :crypto.strong_rand_bytes(byte_length) |> Base.encode16(case: :lower)</code></pre>
 
 <p>This pipes across two completely different modules (<code>:crypto</code> from Erlang, <code>Base</code> from Elixir). In Ruby, you'd need to wrap the result: <code>Base.encode16(crypto_output)</code>. Here, the pipe handles it seamlessly.</p>
@@ -118,7 +118,7 @@ end</code></pre>
 
 <p>This is the most common pipe pattern in Phoenix apps. You'll see it dozens of times in Speechwave:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/accounts.ex#L354-L358">lib/speechwave/accounts.ex:354-358</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/accounts.ex#L354-L358">lib/speechwave/accounts.ex:354-358</a></p>
 <pre><code>def create_user(attrs) do
   %User{}
   |> User.email_changeset(attrs)
@@ -129,14 +129,14 @@ end</code></pre>
 
 <p>A longer version with more steps:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/accounts.ex#L58-L60">lib/speechwave/accounts.ex:58-60</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/accounts.ex#L58-L60">lib/speechwave/accounts.ex:58-60</a></p>
 <pre><code>user
 |> Ecto.Changeset.change(api_key: new_key)
 |> Repo.update()</code></pre>
 
 <p>And from Talks:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/talks.ex#L35-L37">lib/speechwave/talks.ex:35-37</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/talks.ex#L36-L38">lib/speechwave/talks.ex:36-38</a></p>
 <pre><code>%Talk{user_id: user.id}
 |> Talk.changeset(attrs)
 |> Repo.insert()</code></pre>
@@ -149,12 +149,12 @@ end</code></pre>
 
 <p>In Phoenix, HTTP requests flow through plug pipelines, and LiveView events flow through socket transformations. Both use pipes heavily.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave_web/user_auth.ex#L45-L47">lib/speechwave_web/user_auth.ex:45-47</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave_web/user_auth.ex#L45-L47">lib/speechwave_web/user_auth.ex:45-47</a></p>
 <pre><code>conn
 |> create_or_extend_session(user, params)
 |> redirect(to: user_return_to || signed_in_path(conn))</code></pre>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave_web/user_auth.ex#L63-L66">lib/speechwave_web/user_auth.ex:63-66</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave_web/user_auth.ex#L63-L66">lib/speechwave_web/user_auth.ex:63-66</a></p>
 <pre><code>conn
 |> renew_session(nil)
 |> delete_resp_cookie(@remember_me_cookie, @remember_me_options)
@@ -162,7 +162,7 @@ end</code></pre>
 
 <p>And the LiveView equivalent: chaining <code>assign</code> calls on a socket.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave_web/live/dashboard_live.ex#L132-L134">lib/speechwave_web/live/dashboard_live.ex:132-134</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave_web/live/dashboard_live.ex#L132-L134">lib/speechwave_web/live/dashboard_live.ex:132-134</a></p>
 <pre><code>socket
 |> assign(renaming_session_id: nil, rename_form: nil)
 |> assign(sessions: Talks.list_sessions(socket.assigns.selected_talk.id))</code></pre>
@@ -183,7 +183,7 @@ response = conn
 
 <p>When pipes meet collections, you use the <code>Enum</code> module. It's Elixir's equivalent of Ruby's <code>Enumerable</code> methods, but as standalone functions.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave_web/live/session_analytics_live.ex#L127-L133">lib/speechwave_web/live/session_analytics_live.ex:127-133</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave_web/live/session_analytics_live.ex#L127-L133">lib/speechwave_web/live/session_analytics_live.ex:127-133</a></p>
 <pre><code>defp group_by_slide(totals) do
   totals
   |> Enum.group_by(& &1.slide_number)
@@ -215,7 +215,7 @@ end</code></pre>
 
 <p>Here's a simpler Enum example from your codebase:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave_web/live/session_analytics_live.ex#L22-L24">lib/speechwave_web/live/session_analytics_live.ex:22-24</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave_web/live/session_analytics_live.ex#L22-L24">lib/speechwave_web/live/session_analytics_live.ex:22-24</a></p>
 <pre><code>other_sessions =
   Talks.list_sessions(talk.id)
   |> Enum.reject(fn %{session: s} -> s.id == session.id end)</code></pre>
@@ -250,7 +250,7 @@ end</code></pre>
 
 <p>Sometimes the data doesn't flow cleanly in one pipe. Your codebase handles this by binding intermediate values:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/qr_code.ex#L9-L17">lib/speechwave/qr_code.ex:9-17</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/qr_code.ex#L9-L17">lib/speechwave/qr_code.ex:9-17</a></p>
 <pre><code>def to_data_uri(url) do
   png_binary =
     url
@@ -271,18 +271,18 @@ end</code></pre>
 
 <p>The real power emerges when you combine pattern matching with pipes. Here's a pattern you'll see throughout your codebase:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/talks.ex#L86-L90">lib/speechwave/talks.ex:86-90</a></p>
-<pre><code>def stop_session(%Session{} = session) do
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/talks.ex#L119-L123">lib/speechwave/talks.ex:119-123</a></p>
+<pre><code>def rename_session(%Session{} = session, label) when is_binary(label) do
   session
-  |> Session.changeset(%{ended_at: DateTime.utc_now() |> DateTime.truncate(:second)})
+  |> Session.changeset(%{label: label})
   |> Repo.update()
 end</code></pre>
 
-<p>Pattern matching selects <em>which</em> function clause runs. The pipe orchestrates <em>what happens</em> inside that clause. Together, they replace the Ruby pattern of "one big method with conditionals and method chains."</p>
+<p>Pattern matching decides <em>what the function accepts</em>: a <code>Session</code> struct and a string label. The pipe orchestrates <em>what happens</em> next. Together, they replace the Ruby pattern of "one big method with conditionals and method chains."</p>
 
 <p>And from the <code>with</code> construct (a topic for a future lesson, but worth previewing):</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/accounts.ex#L406-L414">lib/speechwave/accounts.ex:406-414</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/accounts.ex#L406-L414">lib/speechwave/accounts.ex:406-414</a></p>
 <pre><code>with {:ok, user} <- get_or_create_user_by_email(email),
      {:ok, _identity} <-
        %UserIdentity{}

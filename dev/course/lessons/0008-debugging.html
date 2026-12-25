@@ -114,7 +114,7 @@ end</code></pre>
 
 <p>Output:</p>
 
-<pre><code>[lib/speechwave/talks.ex:179]
+<pre><code>[lib/speechwave/talks.ex:186]
 title = "Elixir for Rubyists!"
 
 title |> String.downcase() #=> "elixir for rubyists!"
@@ -171,11 +171,11 @@ end</code></pre>
 <p>This runs the Phoenix server inside an IEx session. When code hits <code>IEx.pry()</code>, execution pauses and your terminal becomes an interactive shell at that point:</p>
 
 <pre><code>Request to pry #PID<0.750.0> at SpeechwaveWeb.DashboardLive.handle_event/3
-  (lib/speechwave_web/live/dashboard_live.ex:44)
+  (lib/speechwave_web/live/dashboard_live.ex:45)
 
-    42:   def handle_event("save", %{"talk" => attrs}, socket) do
-    43:     require IEx; IEx.pry()
-    44:     scope = socket.assigns.current_scope
+    44:   def handle_event("save", %{"talk" => attrs}, socket) do
+    45:     require IEx; IEx.pry()
+    46:     scope = socket.assigns.current_scope
 
 Allow? [Yn]</code></pre>
 

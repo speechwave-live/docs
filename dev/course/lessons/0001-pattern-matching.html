@@ -83,7 +83,7 @@
 
 <p>The most common pattern in your codebase. Elixir functions return tagged tuples, <code>{:ok, value}</code> or <code>{:error, reason}</code>, and you match on the tag to handle each case.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave_web/live/dashboard_live.ex#L47-L67">lib/speechwave_web/live/dashboard_live.ex:47-67</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave_web/live/dashboard_live.ex#L47-L67">lib/speechwave_web/live/dashboard_live.ex:47-67</a></p>
 <pre><code>case Talks.create_talk(scope, attrs) do
   {:ok, talk} ->
     # Success: talk is now bound to the created record
@@ -112,7 +112,7 @@ end</code></pre>
 
 <p>In Ruby, you'd write one method with <code>if</code> statements inside. In Elixir, you write <em>multiple definitions</em> of the same function with different patterns. The runtime tries each clause top-to-bottom and uses the first one that matches.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/talks.ex#L82-L90">lib/speechwave/talks.ex:82-90</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/talks.ex#L83-L95">lib/speechwave/talks.ex:83-95</a></p>
 <pre><code># Clause 1: session already ended (ended_at is not nil)
 def stop_session(%Session{ended_at: ended_at} = session) when not is_nil(ended_at) do
   {:ok, session}
@@ -120,9 +120,13 @@ end
 
 # Clause 2: session still active (catches everything else)
 def stop_session(%Session{} = session) do
-  session
-  |> Session.changeset(%{ended_at: DateTime.utc_now() |> DateTime.truncate(:second)})
-  |> Repo.update()
+  changeset =
+    Session.changeset(session, %{ended_at: DateTime.utc_now() |> DateTime.truncate(:second)})
+
+  with {:ok, stopped} &lt;- Repo.update(changeset) do
+    DbBackup.session_ended()
+    {:ok, stopped}
+  end
 end</code></pre>
 
 <p>Let's unpack what's happening in that first clause:</p>
@@ -132,12 +136,16 @@ end</code></pre>
   <li><code>when not is_nil(ended_at)</code>: a guard clause that only matches if <code>ended_at</code> has a value</li>
 </ul>
 
+<p>The second clause pattern matches in its body too. <code>with {:ok, stopped} &lt;- Repo.update(changeset)</code> runs the block only if the update returns <code>{:ok, ...}</code>. If it returns <code>{:error, changeset}</code>, that becomes the function's return value. <a href="0005-ecto-queries.html">Lesson 5</a> covers <code>with</code> in more depth.</p>
+
 <div class="ruby">
 <strong>Ruby equivalent:</strong>
 <pre><code>def stop_session(session)
   return [:ok, session] if session.ended_at.present?
 
-  session.update!(ended_at: Time.current)
+  return [:error, session.errors] unless session.update(ended_at: Time.current)
+
+  DbBackup.session_ended
   [:ok, session]
 end</code></pre>
 <p>The Elixir version encodes the condition <em>in the function signature</em>. You know which case you're in before you read the body.</p>
@@ -147,7 +155,7 @@ end</code></pre>
 
 <p>LiveView event handlers receive params as a map. Pattern matching pulls out exactly the keys you need, right in the function signature.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave_web/live/dashboard_live.ex#L126">lib/speechwave_web/live/dashboard_live.ex:126</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave_web/live/dashboard_live.ex#L126">lib/speechwave_web/live/dashboard_live.ex:126</a></p>
 <pre><code>def handle_event("save_rename", %{"rename" => %{"label" => label}}, socket) do</code></pre>
 
 <p>This one line does three things:</p>
@@ -170,7 +178,7 @@ end</code></pre>
 
 <p>When you see <code>%Talk{}</code> in a function argument, it means "this function only accepts Talk structs." It's Elixir's way of doing type checking at the function boundary.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/talks.ex#L40">lib/speechwave/talks.ex:40</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/talks.ex#L41">lib/speechwave/talks.ex:41</a></p>
 <pre><code>def delete_talk(%Talk{} = talk), do: Repo.delete(talk)</code></pre>
 
 <p>The <code>%Talk{}</code> pattern matches any <code>Talk</code> struct regardless of field values. The <code>= talk</code> binds the whole struct. If you pass a plain map or a different struct, you get a <code>FunctionClauseError</code>.</p>
@@ -179,7 +187,7 @@ end</code></pre>
 
 <p>Your codebase uses a consistent pattern to extract the current user from a scope:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/talks.ex#L26">lib/speechwave/talks.ex:26</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/talks.ex#L27-L29">lib/speechwave/talks.ex:27-29</a></p>
 <pre><code>def list_talks(%Scope{user: user}) do
   Repo.all(from t in Talk, where: t.user_id == ^user.id, order_by: [desc: t.inserted_at])
 end</code></pre>
@@ -190,12 +198,12 @@ end</code></pre>
 
 <p>The underscore matches anything and throws it away. You'll see it constantly.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/application.ex#L10">lib/speechwave/application.ex:10</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/application.ex#L10">lib/speechwave/application.ex:10</a></p>
 <pre><code>def start(_type, _args) do</code></pre>
 
 <p>This says: "I receive two arguments but don't need either." The leading underscore on a named variable (<code>_type</code> vs plain <code>_</code>) is a convention. It documents what the ignored value represents while telling the compiler you intentionally aren't using it.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave_web/live/dashboard_live.ex#L30">lib/speechwave_web/live/dashboard_live.ex:30</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave_web/live/dashboard_live.ex#L30">lib/speechwave_web/live/dashboard_live.ex:30</a></p>
 <pre><code>def handle_params(_params, _uri, socket), do: {:noreply, socket}</code></pre>
 
 <p>Same idea: this LiveView callback is required but doesn't need the params or URI.</p>

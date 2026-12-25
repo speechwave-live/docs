@@ -100,7 +100,7 @@
 
 <p>Let's read the simplest GenServer in your codebase line by line:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/reaction_cooldown.ex">lib/speechwave/reaction_cooldown.ex</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/reaction_cooldown.ex">lib/speechwave/reaction_cooldown.ex</a></p>
 <pre><code>defmodule Speechwave.ReactionCooldown do
   @moduledoc false
   # GenServer that enforces the Reaction cooldown per connection using an ETS table.
@@ -172,7 +172,7 @@ end</code></pre>
 
 <p>This GenServer backs up the database about once an hour. It uses <code>handle_info</code> to implement a recurring timer, a common pattern, and <code>handle_cast</code> so other code can ask for a backup right away.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/d051a294b02f975608127b8eeb4baff0201d9331/lib/speechwave/db_backup.ex">lib/speechwave/db_backup.ex (excerpt)</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/db_backup.ex">lib/speechwave/db_backup.ex (excerpt)</a></p>
 <pre><code>defmodule Speechwave.DbBackup do
   use GenServer
   require Logger
@@ -279,7 +279,7 @@ end</code></pre>
 
 <p>GenServers don't start themselves. They're started by a <strong>supervisor</strong>, a process whose only job is to start children and restart them if they crash.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/application.ex#L15-L40">lib/speechwave/application.ex:15-40 (excerpt)</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/application.ex#L15-L40">lib/speechwave/application.ex:15-40 (excerpt)</a></p>
 <pre><code>children =
   [
     SpeechwaveWeb.Telemetry,
@@ -311,7 +311,7 @@ Supervisor.start_link(children, opts)</code></pre>
 
 <p>SignInLinkCooldown follows the same ETS-backed pattern as ReactionCooldown but with more complex logic: the sign-in link cooldown for an IP address doubles each time it retries too early.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/sign_in_link_cooldown.ex#L78-L98">lib/speechwave/sign_in_link_cooldown.ex:78-98</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/sign_in_link_cooldown.ex#L78-L98">lib/speechwave/sign_in_link_cooldown.ex:78-98</a></p>
 <pre><code>def allow_ip?(ip) when is_binary(ip) do
   now = System.monotonic_time(:millisecond)
 

@@ -100,11 +100,11 @@
 
 <p>Here's how Speechwave uses the simple Repo functions:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/talks.ex#L46">lib/speechwave/talks.ex:46</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/talks.ex#L47">lib/speechwave/talks.ex:47</a></p>
 <pre><code># Find by a single column, returns nil if not found
 def get_talk_by_slug(slug), do: Repo.get_by(Talk, slug: slug)</code></pre>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/talks.ex#L30-L32">lib/speechwave/talks.ex:30-32</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/talks.ex#L31-L33">lib/speechwave/talks.ex:31-33</a></p>
 <pre><code># Find by multiple columns, raises if not found
 # The user_id check ensures you can't access another user's talk
 def get_talk!(%Scope{user: user}, id) do
@@ -124,7 +124,7 @@ Talk.find_by!(id: id, user_id: uid)   # Repo.get_by!
 
 <h3>Basic query</h3>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/talks.ex#L27">lib/speechwave/talks.ex:27</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/talks.ex#L28">lib/speechwave/talks.ex:28</a></p>
 <pre><code>Repo.all(from t in Talk, where: t.user_id == ^user.id, order_by: [desc: t.inserted_at])</code></pre>
 
 <p>Breaking this down:</p>
@@ -159,7 +159,7 @@ where: t.user_id == t.some_other_column
 
 <p>This is the most complex query in Speechwave: listing sessions with their reaction counts.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/talks.ex#L103-L112">lib/speechwave/talks.ex:103-112</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/talks.ex#L108-L117">lib/speechwave/talks.ex:108-117</a></p>
 <pre><code>def list_sessions(talk_id) do
   from(s in Session,
     where: s.talk_id == ^talk_id,
@@ -198,7 +198,7 @@ end</code></pre>
 
 <p>The <code>select</code> clause controls what Ecto returns. Without it, you get schema structs. With it, you can return maps, tuples, or specific fields:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/reactions.ex#L246-L252">lib/speechwave/reactions.ex:246-252</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/reactions.ex#L246-L252">lib/speechwave/reactions.ex:246-252</a></p>
 <pre><code>from(r in Reaction,
   where: r.talk_session_id == ^session_id,
   group_by: [r.slide_number, r.emoji],
@@ -213,7 +213,7 @@ end</code></pre>
 
 <p>In Rails, associations load eagerly or lazily depending on how you access them. In Ecto, associations are <em>never</em> loaded automatically. You must be explicit.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/talks.ex#L49-L51">lib/speechwave/talks.ex:49-51</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/talks.ex#L50-L52">lib/speechwave/talks.ex:50-52</a></p>
 <pre><code>def get_talk_with_owner(slug) do
   Repo.one(from t in Talk, where: t.slug == ^slug, preload: [:user])
 end</code></pre>
@@ -222,7 +222,7 @@ end</code></pre>
 
 <p>You can also preload after fetching:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/accounts.ex#L403">lib/speechwave/accounts.ex:403</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/accounts.ex#L403">lib/speechwave/accounts.ex:403</a></p>
 <pre><code>Repo.preload(identity, :user).user</code></pre>
 
 <div class="key-insight">
@@ -233,7 +233,7 @@ end</code></pre>
 
 <p>When Ecto's query syntax can't express something, <code>fragment</code> lets you drop to raw SQL:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/talks.ex#L163">lib/speechwave/talks.ex:163</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/talks.ex#L170">lib/speechwave/talks.ex:170</a></p>
 <pre><code># threshold_seconds is the "full session" cutoff; see Plans and limits for the actual value
 where: fragment("(strftime('%s', ?) - strftime('%s', ?)) > ?", s.ended_at, s.started_at, threshold_seconds)</code></pre>
 
@@ -248,7 +248,7 @@ where: fragment("(strftime('%s', ?) - strftime('%s', ?)) > ?", s.ended_at, s.sta
 
 <p>When multiple database operations must succeed or fail together:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/accounts.ex#L400-L416">lib/speechwave/accounts.ex:400-416</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/accounts.ex#L400-L416">lib/speechwave/accounts.ex:400-416</a></p>
 <pre><code>defp oauth_upsert(provider, uid, email) do
   case Repo.get_by(UserIdentity, provider: provider, uid: uid) do
     %UserIdentity{} = identity ->
