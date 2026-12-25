@@ -108,7 +108,7 @@
 
 <p>Let's look at both of Speechwave's main LiveViews.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/lib/speechwave_web/live/dashboard_live.ex#L8-L28">lib/speechwave_web/live/dashboard_live.ex:8-28</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave_web/live/dashboard_live.ex#L8-L28">lib/speechwave_web/live/dashboard_live.ex:8-28</a></p>
 <pre><code>def mount(_params, _session, socket) do
   scope = socket.assigns.current_scope
   user = scope.user
@@ -135,7 +135,7 @@ end</code></pre>
 
 <p>Now look at TalkLive, the participant page. Its <code>mount/3</code> hands the real work to a private <code>mount_talk/2</code>:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/lib/speechwave_web/live/talk_live.ex#L19-L54">lib/speechwave_web/live/talk_live.ex:19-54</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave_web/live/talk_live.ex#L19-L54">lib/speechwave_web/live/talk_live.ex:19-54</a></p>
 <pre><code>def mount(%{"slug" => slug}, _session, socket) do
   case Talks.get_talk_with_owner(slug) do
     nil ->
@@ -191,7 +191,7 @@ end</code></pre>
 
 <h3>How the template triggers events</h3>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/lib/speechwave_web/live/talk_live.html.heex#L38-L42">lib/speechwave_web/live/talk_live.html.heex:38-42</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave_web/live/talk_live.html.heex#L41-L45">lib/speechwave_web/live/talk_live.html.heex:41-45</a></p>
 <pre><code>&lt;button
   phx-click="react"
   phx-value-emoji={emoji}
@@ -205,7 +205,7 @@ end</code></pre>
 
 <h3>How the server handles it</h3>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/lib/speechwave_web/live/talk_live.ex#L80-L104">lib/speechwave_web/live/talk_live.ex:80-104</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave_web/live/talk_live.ex#L80-L104">lib/speechwave_web/live/talk_live.ex:80-104</a></p>
 <pre><code>def handle_event("react", _params, %{assigns: %{place: place}} = socket) when place != :held,
   do: {:noreply, socket}
 
@@ -251,12 +251,12 @@ end</code></pre>
 
 <p>Forms use two events: <code>phx-change</code> (fires on every keystroke) and <code>phx-submit</code> (fires on submit).</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/lib/speechwave_web/live/dashboard_live.html.heex#L98">lib/speechwave_web/live/dashboard_live.html.heex:98</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave_web/live/dashboard_live.html.heex#L98">lib/speechwave_web/live/dashboard_live.html.heex:98</a></p>
 <pre><code>&lt;.form for={@form} id="talk-form" phx-change="validate" phx-submit="save"&gt;</code></pre>
 
 <p>The corresponding handlers:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/lib/speechwave_web/live/dashboard_live.ex#L32-L42">lib/speechwave_web/live/dashboard_live.ex:32-42 (validate)</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave_web/live/dashboard_live.ex#L32-L42">lib/speechwave_web/live/dashboard_live.ex:32-42 (validate)</a></p>
 <pre><code>def handle_event("validate", %{"talk" => attrs}, socket) do
   slug =
     if attrs["title"] != "" and attrs["slug"] == "" do
@@ -271,7 +271,7 @@ end</code></pre>
 
 <p>On every keystroke, the form params arrive, a changeset is built (which runs validations), and the form assign is updated. The template re-renders, showing validation errors in real time, with no JavaScript validation code needed.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/lib/speechwave_web/live/dashboard_live.ex#L44-L67">lib/speechwave_web/live/dashboard_live.ex:44-67 (save)</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave_web/live/dashboard_live.ex#L44-L68">lib/speechwave_web/live/dashboard_live.ex:44-68 (save)</a></p>
 <pre><code>def handle_event("save", %{"talk" => attrs}, socket) do
   scope = socket.assigns.current_scope
 
@@ -291,7 +291,7 @@ end</code></pre>
 
 <p>This is what makes LiveView <em>live</em>. Other processes can send messages to a LiveView, and it can update the page in response. This is how Speechwave shows emoji reactions in real time.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/lib/speechwave_web/live/talk_live.ex#L108-L120">lib/speechwave_web/live/talk_live.ex:108-120</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave_web/live/talk_live.ex#L108-L120">lib/speechwave_web/live/talk_live.ex:108-120</a></p>
 <pre><code>def handle_info(
       %Phoenix.Socket.Broadcast{event: "reactions_batch", payload: %{emojis: emojis}},
       socket

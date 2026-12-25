@@ -102,7 +102,7 @@
 </tr>
 <tr>
   <td><code>Speechwave.DbBackup</code></td>
-  <td>Periodic SQLite backup to S3 (5 min initial delay, then hourly).</td>
+  <td>Backs up SQLite to S3: 5 min after boot, then hourly, and whenever a session ends. Retries a failed backup after 5 min.</td>
   <td><strong>Conditional</strong>: only added once storage is configured (production only).</td>
 </tr>
 </table>

@@ -134,7 +134,7 @@
 
 <p>A schema maps a database table to an Elixir struct and defines how to validate changes.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/lib/speechwave/talks/talk.ex">lib/speechwave/talks/talk.ex</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/talks/talk.ex">lib/speechwave/talks/talk.ex</a></p>
 <pre><code>defmodule Speechwave.Talks.Talk do
   use Ecto.Schema
   import Ecto.Changeset
@@ -179,7 +179,7 @@ end</code></pre>
 
 <h3>The changeset function</h3>
 
-<p>Every schema has a <code>changeset/2</code> function. It's the validation pipeline: it takes an existing struct and a map of new attributes, and returns a changeset describing the proposed changes with any validation errors attached.</p>
+<p>Most schemas have a <code>changeset/2</code> function. It's the validation pipeline: it takes an existing struct and a map of new attributes, and returns a changeset describing the proposed changes with any validation errors attached.</p>
 
 <pre><code>def changeset(talk, attrs) do
   talk
@@ -207,7 +207,7 @@ end</code></pre>
 
 <p>Not every struct maps to a database table. <code>Scope</code> is a plain struct: just <code>defstruct</code>, no <code>schema</code>.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/lib/speechwave/accounts/scope.ex">lib/speechwave/accounts/scope.ex</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/accounts/scope.ex">lib/speechwave/accounts/scope.ex</a></p>
 <pre><code>defmodule Speechwave.Accounts.Scope do
   alias Speechwave.Accounts.User
 
@@ -262,7 +262,7 @@ end</code></pre>
 
 <p>You can also multi-alias with braces:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/lib/speechwave/accounts.ex#L12">lib/speechwave/accounts.ex:12</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/9bbd64f2aafdb08d1ef76ecaa19a6d41040fd4a3/lib/speechwave/accounts.ex#L12">lib/speechwave/accounts.ex:12</a></p>
 <pre><code>alias Speechwave.Accounts.{User, UserConsent, UserIdentity, UserNotifier, UserToken}</code></pre>
 
 <p>This creates five aliases in one line. Equivalent to writing five separate <code>alias</code> statements.</p>
@@ -340,9 +340,10 @@ alias Speechwave.Talks.Talk</code></pre>
   def email_changeset(user, attrs, opts \\ []) do
     user
     |> cast(attrs, [:email])
-    |> validate_required([:email])
-    # ...
+    |> validate_email(opts)
+    |> maybe_generate_api_key()
   end
+  # ...
 end</code></pre>
   <label><input type="radio" name="q2" value="a" onclick="checkAnswer('q2','b')"> It's built into Elixir, available everywhere</label>
   <label><input type="radio" name="q2" value="b" onclick="checkAnswer('q2','b')"> <code>Ecto.Changeset</code>, brought in by the <code>import</code> on line 3</label>
