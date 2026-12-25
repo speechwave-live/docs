@@ -134,7 +134,7 @@
 
 <p>A schema maps a database table to an Elixir struct and defines how to validate changes.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/lib/speechwave/talks/talk.ex">lib/speechwave/talks/talk.ex</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/talks/talk.ex">lib/speechwave/talks/talk.ex</a></p>
 <pre><code>defmodule Speechwave.Talks.Talk do
   use Ecto.Schema
   import Ecto.Changeset
@@ -207,7 +207,7 @@ end</code></pre>
 
 <p>Not every struct maps to a database table. <code>Scope</code> is a plain struct: just <code>defstruct</code>, no <code>schema</code>.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/lib/speechwave/accounts/scope.ex">lib/speechwave/accounts/scope.ex</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/accounts/scope.ex">lib/speechwave/accounts/scope.ex</a></p>
 <pre><code>defmodule Speechwave.Accounts.Scope do
   alias Speechwave.Accounts.User
 
@@ -262,7 +262,7 @@ end</code></pre>
 
 <p>You can also multi-alias with braces:</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.9.0/lib/speechwave/accounts.ex#L12">lib/speechwave/accounts.ex:12</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/accounts.ex#L12">lib/speechwave/accounts.ex:12</a></p>
 <pre><code>alias Speechwave.Accounts.{User, UserConsent, UserIdentity, UserNotifier, UserToken}</code></pre>
 
 <p>This creates five aliases in one line. Equivalent to writing five separate <code>alias</code> statements.</p>
