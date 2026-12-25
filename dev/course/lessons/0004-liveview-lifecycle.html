@@ -271,7 +271,7 @@ end</code></pre>
 
 <p>On every keystroke, the form params arrive, a changeset is built (which runs validations), and the form assign is updated. The template re-renders, showing validation errors in real time, with no JavaScript validation code needed.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave_web/live/dashboard_live.ex#L44-L67">lib/speechwave_web/live/dashboard_live.ex:44-67 (save)</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave_web/live/dashboard_live.ex#L44-L68">lib/speechwave_web/live/dashboard_live.ex:44-68 (save)</a></p>
 <pre><code>def handle_event("save", %{"talk" => attrs}, socket) do
   scope = socket.assigns.current_scope
 

@@ -279,7 +279,7 @@ user
 rescue => e
   raise ActiveRecord::Rollback
 </code></pre>
-<p>The <code>with</code> construct is cleaner. Each step explicitly declares what success looks like, and failure handling is centralized in the <code>else</code> block. It's called from within <code>Repo.transaction</code> (line 207) so <code>Repo.rollback</code> aborts the whole transaction.</p>
+<p>The <code>with</code> construct is cleaner. Each step explicitly declares what success looks like, and failure handling is centralized in the <code>else</code> block. It's called from within <code>Repo.transaction</code> (lines 387 and 396), so <code>Repo.rollback</code> aborts the whole transaction.</p>
 </div>
 
 <div class="key-insight">

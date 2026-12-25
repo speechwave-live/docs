@@ -372,8 +372,8 @@ mix test test/speechwave/talks_test.exs
 # Run a specific test by line number
 mix test test/speechwave/talks_test.exs:48
 
-# Run tests matching a string
-mix test --only describe:"create_talk"
+# Run one describe block (use its full name)
+mix test --only describe:"create_talk/2"
 
 # Run with verbose output (shows each test name)
 mix test --trace</code></pre>
@@ -447,7 +447,7 @@ refute_receive %Phoenix.Socket.Broadcast{event: "new_reaction"}, 200</code></pre
 
 <pre><code>mix test test/speechwave/talks_test.exs --trace</code></pre>
 
-<p>Then read through <code>test/speechwave_web/live/dashboard_live_test.exs</code>. It's the most comprehensive LiveView test file in the project. For each test, trace the interaction: what <code>setup</code> provides, what user action is simulated, and what DOM assertion confirms the result.</p>
+<p>Then read through <code>test/speechwave_web/live/dashboard_live_test.exs</code>. It covers most of the interactions you've seen in this lesson. For each test, trace the interaction: what <code>setup</code> provides, what user action is simulated, and what DOM assertion confirms the result.</p>
 
 <div class="nav">
   <strong>Previous:</strong> <a href="0005-ecto-queries.html">Ecto Queries</a> · <strong>Reference:</strong> <a href="../reference/glossary.html">Glossary</a><br>

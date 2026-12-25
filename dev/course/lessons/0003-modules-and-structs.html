@@ -179,7 +179,7 @@ end</code></pre>
 
 <h3>The changeset function</h3>
 
-<p>Every schema has a <code>changeset/2</code> function. It's the validation pipeline: it takes an existing struct and a map of new attributes, and returns a changeset describing the proposed changes with any validation errors attached.</p>
+<p>Most schemas have a <code>changeset/2</code> function. It's the validation pipeline: it takes an existing struct and a map of new attributes, and returns a changeset describing the proposed changes with any validation errors attached.</p>
 
 <pre><code>def changeset(talk, attrs) do
   talk
@@ -340,9 +340,10 @@ alias Speechwave.Talks.Talk</code></pre>
   def email_changeset(user, attrs, opts \\ []) do
     user
     |> cast(attrs, [:email])
-    |> validate_required([:email])
-    # ...
+    |> validate_email(opts)
+    |> maybe_generate_api_key()
   end
+  # ...
 end</code></pre>
   <label><input type="radio" name="q2" value="a" onclick="checkAnswer('q2','b')"> It's built into Elixir, available everywhere</label>
   <label><input type="radio" name="q2" value="b" onclick="checkAnswer('q2','b')"> <code>Ecto.Changeset</code>, brought in by the <code>import</code> on line 3</label>
