@@ -24,12 +24,30 @@ In production, <code>runtime.exs</code> fills in <code>storage</code> from the <
 
 ## The schedule
 
-After boot, the first backup runs a short time later, and then on a repeating hourly interval after that.
+A backup runs:
+
+- as soon as a session ends, whether the speaker stops it or it expires
+- when the last good backup is an hour old
+- five minutes after the app boots
+- five minutes after a backup that failed
+
+The obvious way to build the hourly part is one long timer: back up, then set a timer for an hour from now. That breaks down here, because the hosting platform suspends the server when nobody is using it. A suspended server runs no timers, so an "hourly" backup could end up many hours apart.
+
+Instead, <code>DbBackup</code> remembers what time the next backup is due and checks the wall clock once a minute. When a visit wakes the server after a long sleep, the next check sees that the backup is overdue and runs it.
 
 <div class="code-block"><span class="label">db_backup.ex</span><pre>
-@initial_delay :timer.minutes(5)
-@interval :timer.hours(1)
+def handle_info(:check, state) do
+  state = if state.now.() >= state.due_at, do: back_up(state), else: state
+  schedule_check(state)
+  {:noreply, state}
+end
 </pre></div>
+
+Reactions matter most right after a talk, which is also when everyone leaves and the server is about to be suspended. So when a session ends, <code>Speechwave.Talks</code> calls <code>DbBackup.session_ended/0</code>. That's a cast, so the speaker never waits for the upload. If several sessions end while a backup is already running, they share the next one.
+
+### Known limitation
+
+Nothing runs while the server is suspended, so the copy in storage can be more than an hour old when there are no visitors. A change made just before a suspend, such as a new talk or a sign-up, isn't backed up until the next visit wakes the server. The same goes for a session the speaker never stopped. The data is still safe in the live database. It would only be lost if that database were lost before the next backup.
 
 ## How the snapshot gets taken
 
@@ -42,15 +60,15 @@ The backup uses SQLite's <code>VACUUM INTO</code> to produce the snapshot.
 
 Once the snapshot file is written, it gets uploaded to S3-compatible object storage using a signed upload. The temporary file is always deleted afterward, whether or not the upload succeeded, so a failed upload doesn't leave anything behind on disk.
 
-Failures are caught and logged. A failed backup doesn't crash the GenServer or affect the running database in any way, it just means that cycle's snapshot didn't make it to storage. See [Supervision tree](/dev/explainer/supervision-tree.html) for what happens if the process itself crashes.
+Failures are caught and logged. A failed backup doesn't crash the GenServer or affect the running database in any way, it just means that snapshot didn't make it to storage, and another attempt follows five minutes later. See [Supervision tree](/dev/explainer/supervision-tree.html) for what happens if the process itself crashes.
 
 ## A second database: the deletion log
 
 Users can delete their own accounts, and a backup still contains the data as it was when the snapshot was taken. Restoring one would bring deleted accounts back. To prevent that, every deletion writes the user's id and the time to <code>deletions.db</code>, a separate SQLite file next to the main database. It holds no email or other personal details.
 
-The log is a separate file because a log kept inside the main database would be rolled back by a restore along with everything else. A normal restore of the main database leaves it alone. <code>DbBackup</code> snapshots it the same way and uploads it under its own key, so losing the whole volume costs at most an hour of entries. Only recording a deletion creates the file. If it is missing, the app doesn't create an empty one and the backup skips it, so a lost log can't overwrite the good copy in storage. Each snapshot step reports <code>:ok</code>, <code>:skip</code> or an error, which is how the backup knows to skip a missing log without treating it as a failure.
+The log is a separate file because a log kept inside the main database would be rolled back by a restore along with everything else. A normal restore of the main database leaves it alone. <code>DbBackup</code> snapshots it the same way and uploads it under its own key, so losing the whole volume costs only the entries added since the last backup. Only recording a deletion creates the file. If it is missing, the app doesn't create an empty one and the backup skips it, so a lost log can't overwrite the good copy in storage. Each snapshot step reports <code>:ok</code>, <code>:skip</code> or an error, which is how the backup knows to skip a missing log without treating it as a failure.
 
-Ids older than 30 days are set to NULL when the app starts, when someone deletes an account, and at the start of every hourly backup, leaving only the timestamp. The backup uploads the log after scrubbing, so the copy in storage doesn't hold expired ids either.
+Ids older than 30 days are set to NULL when the app starts, when someone deletes an account, and at the start of every backup, leaving only the timestamp. The backup uploads the log after scrubbing, so the copy in storage doesn't hold expired ids either.
 
 ## Deleted data and backups
 
@@ -68,7 +86,7 @@ It deletes again every user whose id is in the log and returns how many it remov
 
 ## Manual trigger
 
-<code>run_now/0</code> is exposed so a backup, of both databases, can be triggered on demand from IEx or a Mix task, without waiting for the timer.
+<code>run_now/0</code> is exposed so a backup, of both databases, can be triggered on demand from IEx or a Mix task, without waiting for the schedule. It returns <code>:ok</code>, or <code>:error</code> if either backup failed.
 
 <div class="code-block"><span class="label">iex</span><pre>
 Speechwave.DbBackup.run_now()
