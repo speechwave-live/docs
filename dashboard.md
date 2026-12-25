@@ -61,16 +61,17 @@ how big the reaction overlay is on your slides and whether fireworks play.
 This used to be a checkbox tucked in the extension's popup. It's easier to find
 here, and it applies the next time the extension connects, no update required.
 
-Check **Customize reaction overlay size** to reveal the **Reaction overlay
-size** slider, set as a percentage of the slide (100% covers it edge to edge).
-Leave it unchecked and Speechwave uses its recommended size instead, which is
-handy if that recommendation ever changes. Toggle **Fireworks** on or off right
-below it.
+Under **Reaction overlay size**, check **Use a custom size** to turn on the
+**Size** slider, set as a percentage of the slide (100% covers it edge to edge).
+Leave it unchecked and Speechwave uses its default size instead, which is handy
+if that default ever changes. Under **Fireworks**, check or uncheck **Play
+Fireworks** to turn the fireworks animation on or off. Click **Save** when
+you're done.
 
-![Speechwave Account Settings page showing the Extension settings section,
-with Customize reaction overlay size checked, the Reaction overlay size slider,
-and the Fireworks
-checkbox](/assets/images/screenshot-account-settings-extension-settings.png){:
+![Speechwave Account Settings page showing the Extension settings section, with
+Use a custom size checked and the Size slider at 45% under Reaction overlay
+size, and Play Fireworks checked under
+Fireworks](/assets/images/screenshot-account-settings-extension-settings.png){:
 width="700" }
 
 ## Delete your account
