@@ -49,13 +49,13 @@ The **participant limit** is checked when a participant opens the participant pa
 
 The first time a participant is turned away during a session, <code>TalkLive</code> stores the time in <code>talk_sessions.participant_limit_hit_at</code> (later turn-aways skip the write). The speaker is never told during the talk. The [analytics page](/dev/explainer/analytics.html) shows it afterward.
 
-The **connection limit** is separate and has nothing to do with audience size. <code>ReactionChannel.join/3</code> counts the user's live extension connections in Presence under <code>speakers:&lt;user id&gt;</code> and rejects a fourth with <code>capacity_reached</code>. It exists to discourage sharing one account widely, so it is the same for every plan. See [WebSockets](/dev/explainer/websockets.html) for the full join check chain.
+The **connection limit** is separate and has nothing to do with audience size. <code>ReactionChannel.join/3</code> counts the user's live extension connections in Presence under <code>speakers:&lt;user id&gt;</code> and rejects a fourth with <code>connection_limit_reached</code>. It exists to discourage sharing one account widely, so it is the same for every plan. See [WebSockets](/dev/explainer/websockets.html) for the full join check chain.
 
 The **monthly session limit** is checked when the extension sends a <code>start_session</code> message (see [Sessions](/dev/explainer/talk-sessions.html)). A session only counts toward that monthly total once it's run long enough to be considered "full", short recordings don't count against it.
 
 <div class="callout">
   <div class="callout-label">Where the check fires</div>
-  <p><code>start_session</code> is rejected with a session-limit error once the monthly session limit is reached, and the dashboard reads the same count at page load so a speaker can see their usage before they hit the wall.</p>
+  <p><code>start_session</code> is rejected with <code>monthly_session_limit_reached</code> once the monthly session limit is reached, and the dashboard reads the same count at page load so a speaker can see their usage before they hit the wall.</p>
 </div>
 
 ## Where the code lives

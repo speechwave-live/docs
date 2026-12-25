@@ -58,7 +58,7 @@ The Chrome extension is what turns a broadcast reaction into an emoji floating a
 <code>background/background.js</code> owns the Phoenix Socket and Channel connection for the extension's entire lifetime, not just for one open tab. It:
 
 - Connects to <code>wss://speechwave.live/socket</code>
-- Joins <code>reactions:${slug}</code> with the API key
+- Joins <code>reactions:${slug}</code> with the API key and the extension's [API version](/dev/explainer/websockets.html#api-versions)
 - Relays incoming <code>new_reaction</code> events to every open Google Slides tab via <code>chrome.tabs.sendMessage</code>
 - Relays <code>start_session</code>, <code>stop_session</code>, and <code>slide_changed</code> messages on behalf of the popup and content script
 
@@ -91,7 +91,7 @@ A speaker's extension settings, the reaction overlay size and whether fireworks 
   </div>
 </div>
 
-<code>content.js</code> sizes the reaction overlay as a percentage of the slide's actual rendered dimensions, <code>slideDimension * (overlay_size_percent / 100)</code>, rather than a fixed pixel box. Emoji font size, rise distance, and fireworks spread all scale off that same box using the extension tuning ratios, so a wider slide gets a proportionally wider reaction overlay instead of the same absolute size crammed into more or less room.
+<code>content.js</code> sizes the reaction overlay as a percentage of the slide's actual rendered dimensions, <code>slideDimension * (reaction_overlay_size_percent / 100)</code>, rather than a fixed pixel box. Emoji font size, rise distance, and fireworks spread all scale off that same box using the extension tuning ratios, so a wider slide gets a proportionally wider reaction overlay instead of the same absolute size crammed into more or less room.
 
 ## Fullscreen re-parenting
 
