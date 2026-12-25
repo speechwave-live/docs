@@ -170,52 +170,106 @@ end</code></pre>
 
 <h2>DbBackup: GenServer with timers</h2>
 
-<p>This GenServer uses <code>handle_info</code> to implement a recurring timer, a common pattern.</p>
+<p>This GenServer backs up the database about once an hour. It uses <code>handle_info</code> to implement a recurring timer, a common pattern, and <code>handle_cast</code> so other code can ask for a backup right away.</p>
 
-<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/v0.10.0/lib/speechwave/db_backup.ex">lib/speechwave/db_backup.ex</a></p>
+<p class="file-ref"><a href="https://github.com/speechwave-live/speechwave/blob/d051a294b02f975608127b8eeb4baff0201d9331/lib/speechwave/db_backup.ex">lib/speechwave/db_backup.ex (excerpt)</a></p>
 <pre><code>defmodule Speechwave.DbBackup do
   use GenServer
   require Logger
 
-  @initial_delay :timer.minutes(5)
-  @interval :timer.hours(1)
+  @check_interval :timer.minutes(1)
+
+  # In seconds, to match the wall clock.
+  @initial_delay 5 * 60
+  @interval 60 * 60
+  @retry_delay 5 * 60
 
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
-  @impl true
-  def init(_opts) do
-    Process.send_after(self(), :backup, @initial_delay)
-    {:ok, %{}}
+  def session_ended do
+    GenServer.cast(__MODULE__, {:session_ended, System.monotonic_time()})
   end
 
   @impl true
-  def handle_info(:backup, state) do
-    run_now()
-    Process.send_after(self(), :backup, @interval)
+  def init(opts) do
+    now = Keyword.get(opts, :now, &amp;wall_clock/0)
+
+    state = %{
+      check_interval: Keyword.get(opts, :check_interval, @check_interval),
+      now: now,
+      due_at: now.() + @initial_delay,
+      covers_until: nil
+    }
+
+    schedule_check(state)
+    {:ok, state}
+  end
+
+  @impl true
+  def handle_info(:check, state) do
+    state = if state.now.() &gt;= state.due_at, do: back_up(state), else: state
+    schedule_check(state)
     {:noreply, state}
   end
 
+  @impl true
+  def handle_cast({:session_ended, ended_at}, state) do
+    if state.covers_until &amp;&amp; ended_at &lt; state.covers_until do
+      {:noreply, state}
+    else
+      {:noreply, back_up(state)}
+    end
+  end
+
+  defp back_up(state) do
+    started_at = state.now.()
+    covers_until = System.monotonic_time()
+
+    case run_now() do
+      :ok -&gt; %{state | due_at: started_at + @interval, covers_until: covers_until}
+      :error -&gt; %{state | due_at: started_at + @retry_delay}
+    end
+  end
+
+  defp schedule_check(state), do: Process.send_after(self(), :check, state.check_interval)
+
+  defp wall_clock, do: System.os_time(:second)
+
   def run_now do
-    # ... snapshot each database, upload it to S3
+    # ... snapshot each database, upload it to S3, return :ok or :error
   end
 end</code></pre>
+
+<h3>The timer</h3>
 
 <p>The timer pattern works like this:</p>
 
 <ol>
-  <li><code>init/1</code> schedules a <code>:backup</code> message to be delivered to itself after 5 minutes</li>
-  <li>When the message arrives, <code>handle_info(:backup, state)</code> runs the backup</li>
-  <li>It then schedules the <em>next</em> <code>:backup</code> message in 1 hour</li>
-  <li>This creates an infinite loop: backup → schedule → wait → backup → schedule → ...</li>
+  <li><code>init/1</code> stores the time the first backup is due (<code>due_at</code>, five minutes from now) and calls <code>schedule_check/1</code>, which schedules a <code>:check</code> message to itself one minute later</li>
+  <li>When the message arrives, <code>handle_info(:check, state)</code> compares the clock with <code>due_at</code> and runs a backup only if one is due</li>
+  <li>Either way, it schedules the <em>next</em> <code>:check</code> message</li>
+  <li>This creates an infinite loop: check → schedule → wait → check → schedule → ...</li>
 </ol>
 
 <p><code>Process.send_after(self(), message, delay_ms)</code> is how you build timers in Elixir. <code>self()</code> returns the current process's ID. The message arrives like any other message, and <code>handle_info</code> picks it up.</p>
 
+<p>Why check every minute instead of setting one timer for an hour? The hosting platform suspends the server when nobody is using it, and timers don't run while it's suspended. An hour-long timer could take many hours to fire. With a short timer and a stored due time, an overdue backup runs within about a minute of the server waking up.</p>
+
 <div class="key-insight">
 <strong>Key insight:</strong> <code>handle_info/2</code> is the same callback that LiveView uses for PubSub messages. In a LiveView, PubSub broadcasts arrive as <code>handle_info</code>. In a GenServer, timer messages and any other raw messages arrive the same way. It's the universal "something sent me a message" handler.
 </div>
+
+<h3>State that changes over time</h3>
+
+<p>ReactionCooldown never touches its GenServer state. DbBackup does. <code>back_up/1</code> takes the current state and returns a new one with a new <code>due_at</code>: an hour after a good backup started, or five minutes after a failed one did. The callback puts that new state in its <code>{:noreply, state}</code> tuple, and GenServer passes it to the next callback. That's how a process remembers things when all of its data is immutable.</p>
+
+<h3>The cast</h3>
+
+<p>When a session ends, <code>Speechwave.Talks</code> calls <code>DbBackup.session_ended/0</code>, because the server may be suspended soon after everyone leaves. It's a <code>cast</code>, so the speaker who clicked stop doesn't wait for an upload to finish.</p>
+
+<p>A GenServer handles one message at a time, so casts that arrive during a backup wait in the mailbox. If three sessions end in that time, the first cast triggers a backup that covers all three. <code>covers_until</code> is how <code>handle_cast</code> knows it can skip the other two.</p>
 
 <h3><code>@impl true</code></h3>
 
@@ -319,12 +373,12 @@ end</code></pre>
 
 <div class="quiz" id="q2">
   <h3>Question 2</h3>
-  <p>In <code>DbBackup</code>, what does <code>Process.send_after(self(), :backup, @interval)</code> do?</p>
-  <label><input type="radio" name="q2" value="a" onclick="checkAnswer('q2','b')"> Calls the <code>:backup</code> function after a delay</label>
-  <label><input type="radio" name="q2" value="b" onclick="checkAnswer('q2','b')"> Schedules the atom <code>:backup</code> to be delivered as a message to the current process after <code>@interval</code> milliseconds, triggering <code>handle_info</code></label>
+  <p>In <code>DbBackup</code>, what does <code>Process.send_after(self(), :check, state.check_interval)</code> do?</p>
+  <label><input type="radio" name="q2" value="a" onclick="checkAnswer('q2','b')"> Calls the <code>:check</code> function after a delay</label>
+  <label><input type="radio" name="q2" value="b" onclick="checkAnswer('q2','b')"> Schedules the atom <code>:check</code> to be delivered as a message to the current process after <code>state.check_interval</code> milliseconds, triggering <code>handle_info</code></label>
   <label><input type="radio" name="q2" value="c" onclick="checkAnswer('q2','b')"> Saves the backup to disk after a delay</label>
-  <label><input type="radio" name="q2" value="d" onclick="checkAnswer('q2','b')"> Sends <code>:backup</code> to all other processes after a delay</label>
-  <div class="feedback correct" id="q2-correct">Exactly. <code>self()</code> is the current process (the GenServer). After <code>@interval</code> milliseconds, the <code>:backup</code> atom arrives in the process's mailbox, which triggers <code>handle_info(:backup, state)</code>. That callback runs the backup and schedules the next one, creating the recurring loop.</div>
+  <label><input type="radio" name="q2" value="d" onclick="checkAnswer('q2','b')"> Sends <code>:check</code> to all other processes after a delay</label>
+  <div class="feedback correct" id="q2-correct">Exactly. <code>self()</code> is the current process (the GenServer). After <code>state.check_interval</code> milliseconds, the <code>:check</code> atom arrives in the process's mailbox, which triggers <code>handle_info(:check, state)</code>. That callback runs a backup if one is due and schedules the next check, creating the recurring loop.</div>
   <div class="feedback wrong" id="q2-wrong"><code>Process.send_after</code> sends a <em>message</em> to a <em>process</em>. <code>self()</code> refers to the current process. When the message arrives, which callback handles it? Try again.</div>
 </div>
 
