@@ -54,7 +54,7 @@ One row per reaction, but only while a session is recording.
   </thead>
   <tbody>
     <tr><td class="field">emoji</td><td class="type">string</td><td>The tapped emoji</td></tr>
-    <tr><td class="field">slide_number</td><td class="type">integer</td><td>Defaults to 0, meaning unknown or before the session started</td></tr>
+    <tr><td class="field">slide_number</td><td class="type">integer</td><td>Defaults to 0, meaning unknown or before the Speaker started presenting</td></tr>
     <tr><td class="field">talk_session_id</td><td class="type">references</td><td>Deleted along with its session</td></tr>
   </tbody>
 </table>
