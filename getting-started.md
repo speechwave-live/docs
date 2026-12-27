@@ -21,7 +21,7 @@ generates a talk slug for you automatically, and you can edit it if you'd like
 something more memorable. Your talk gets its own talk URL, ending in the slug:
 `https://speechwave.live/t/<slug>`.
 
-![Speechwave dashboard showing the Create a Talk form and a list of
+![Speechwave dashboard showing the Create a talk form and a list of
 talks](/assets/images/screenshot-dashboard-talk-list.png){: width="700" }
 
 ## 3. Share with your audience

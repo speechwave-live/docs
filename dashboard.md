@@ -26,7 +26,7 @@ To delete a talk, select it and use the trash icon next to its name. Deleting a
 talk removes all of its sessions and reactions too, so double-check before
 confirming.
 
-![Speechwave dashboard showing the Create a Talk form and a list of talks](/assets/images/screenshot-dashboard-talk-list.png){: width="700" }
+![Speechwave dashboard showing the Create a talk form and a list of talks](/assets/images/screenshot-dashboard-talk-list.png){: width="700" }
 
 ## Finding your talk slug
 
